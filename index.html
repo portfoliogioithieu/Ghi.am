@@ -209,6 +209,7 @@
               <span id="latency-badge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-900/50 text-emerald-300 border border-emerald-700/60">
                 0ms
               </span>
+              <button id="btn-live-voice" type="button" title="Gemini Live: nghe và nói lại bản dịch bằng giọng tự nhiên, gần như tức thời (cần API Key)" class="inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-md bg-emerald-600 text-white border border-emerald-400 transition"><span>Giọng thật (Live)</span></button>
               <button id="btn-ai-listen-toggle" type="button" title="Gửi thẳng âm thanh từ micro cho Gemini AI nghe và dịch (chính xác hơn bộ nhận giọng trình duyệt)" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md bg-slate-800 text-purple-300 hover:bg-slate-700 border border-slate-700 transition">
                 <i data-lucide="audio-waveform" class="w-3.5 h-3.5"></i>
                 <span id="ai-listen-label">AI Nghe trực tiếp: Tắt</span>
@@ -1048,7 +1049,8 @@
         const candidates = availableVoices.filter(v => (v.lang || '').toLowerCase().startsWith(prefix));
         if (candidates.length === 0) return null;
         // Prefer smooth natural voices on iPhone (Linh/Siri), Edge (HoaiMy/NamMinh), Chrome (Google)
-        const preferred = candidates.find(v => /linh|siri|hoaimy|namminh|google|natural|enhanced|premium/i.test(v.name));
+        const preferred = [/natural|neural|online/i, /premium|enhanced|siri/i, /linh|hoaimy|namminh/i, /google/i]
+          .map(re => candidates.find(v => re.test(v.name))).find(Boolean);
         return preferred || candidates[0];
       }
 
@@ -1501,7 +1503,7 @@
         const title = (el.minutesTitle.value || '').trim() || 'Cuộc họp với khách hàng';
         const attendees = (el.minutesAttendees.value || '').trim() || 'Khách hàng, Đại diện công ty';
 
-        const prompt = `Hãy viết một BIÊN BẢN & TÓM TẮT CUỘC HỌP chuyên nghiệp bằng tiếng Việt (văn bản thuần, không dùng ký tự markdown ** hoặc #) từ nội dung trao đổi sau:\nTên cuộc họp: ${title}\nThành phần: ${attendees}\n\nYêu cầu cấu trúc rõ ràng gồm:\nI. TÓM TẮT TỔNG QUAN (3-4 câu ngắn gọn)\nII. CÁC NỘI DUNG & YÊU CẦU CHÍNH CỦA KHÁCH HÀNG\nIII. MỐC THỜI GIAN, BÁO GIÁ & THỎA THUẬN QUAN TRỌNG\nIV. VIỆC CẦN LÀM TIẾP THEO (ACTION ITEMS)\n\nNội dung cuộc họp:\n${transcriptBlock}`;
+        const prompt = `Hãy viết một BIÊN BẢN & TÓM TẮT CUỘC HỌP chuyên nghiệp bằng tiếng Việt (văn bản thuần, không dùng ký tự markdown ** hoặc #) từ nội dung trao đổi sau:\nTên cuộc họp: ${title}\nThành phần: ${attendees}\n\nYêu cầu cấu trúc rõ ràng gồm:\nI. TÓM TẮT TỔNG QUAN (3-4 câu ngắn gọn)\nII. CÁC NỘI DUNG & YÊU CẦU CHÍNH CỦA KHÁCH HÀNG\nIII. MỐC THỜI GIAN, BÁO GIÁ & THỎA THUẬN QUAN TRỌNG\nIV. CÁC QUYẾT ĐỊNH ĐÃ CHỐT\nV. VIỆC CẦN LÀM TIẾP THEO: mỗi việc một dòng gồm Việc | Người phụ trách | Hạn (không được nêu thì ghi "Chưa xác định", tuyệt đối không tự suy đoán)\n\nNội dung cuộc họp:\n${transcriptBlock}`;
 
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
         try {
@@ -1510,7 +1512,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.3, maxOutputTokens: 1200 }
+              generationConfig: { temperature: 0.3, maxOutputTokens: 4096 }
             })
           });
           if (!res.ok) return null;
@@ -1520,7 +1522,7 @@
             : '';
           if (!out) return null;
           const appendix = state.entries.map((e, i) => `${i + 1}. [${e.time}] ${e.speaker}\n   EN: ${e.source}\n   VI: ${e.target}`).join('\n\n');
-          return `${out}\n\nV. PHỤ LỤC NGUYÊN VĂN SONG NGỮ (ANH - VIỆT)\n${appendix}`;
+          return `${out}\n\nVI. PHỤ LỤC NGUYÊN VĂN SONG NGỮ (ANH - VIỆT)\n${appendix}`;
         } catch (e) {
           return null;
         }
@@ -1618,7 +1620,15 @@
           () => fetchLingva(clean, sl, tl)
         ];
 
+        // Gọi song song 2 máy chủ Google, lấy kết quả về trước
+        try {
+          result = await Promise.any(providers.splice(0, 2).map(fn => fn()));
+        } catch (e) {
+          errors.push('Google');
+        }
+
         for (const fn of providers) {
+          if (result) break;
           try {
             result = await fn();
             if (result && result.text) break;
@@ -2127,7 +2137,7 @@
               pendingInterimText = '';
               commitUtterance(toCommit);
             }
-          }, 1400);
+          }, 900);
         }
       }
 
@@ -2816,8 +2826,231 @@
         }
       }
 
+      // ---------- Live: dịch giọng nói -> giọng nói (Gemini Live Translate) ----------
+      const LIVE_KEY = 'meeting_interp_live_voice_v1';
+      const LIVE_MODELS = ['gemini-4-live-translate', 'gemini-3.5-live-translate-preview'];
+      let liveOn = readStorage(LIVE_KEY, true);
+      let live = null;
+
+      function paintLive() {
+        const b = document.getElementById('btn-live-voice');
+        b.querySelector('span').textContent = liveOn ? 'Giọng thật (Live): Bật' : 'Giọng thật (Live): Tắt';
+        b.style.opacity = liveOn ? '1' : '.6';
+      }
+
+      const OPT_KEY = 'meeting_interp_live_opts_v1';
+      const opt = Object.assign({ two: false, ear: false, forget: false }, readStorage(OPT_KEY, {}));
+      let fellBack = false;
+
+      function startLive() {
+        stopDemo();
+        clearVoiceQueue();
+        const AC = window.AudioContext || window.webkitAudioContext;
+        const L = live = { out: new AC(), inp: new AC(), ch: [] };
+        L.out.resume(); L.inp.resume();
+        state.isListening = true;
+        startTimer(); requestWakeLock(); updateStatusUI();
+        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+          .then(stream => {
+            if (live !== L) { stream.getTracks().forEach(t => t.stop()); return; }
+            L.stream = stream;
+            L.proc = L.inp.createScriptProcessor(2048, 1, 1);
+            L.proc.onaudioprocess = (e) => sendMic(L, e.inputBuffer.getChannelData(0));
+            L.inp.createMediaStreamSource(stream).connect(L.proc);
+            L.proc.connect(L.inp.destination);
+            startAudioRecording();
+            (opt.two ? ['vi', 'en'] : [getLangPair().tl]).forEach(tl => {
+              const C = { tl, src: '', dst: '', model: 0, legacy: false, plain: false, ready: false, next: 0, nodes: [], retries: 0 };
+              L.ch.push(C);
+              connectLive(L, C);
+            });
+          })
+          .catch(() => { showToast('Không truy cập được micro. Hãy cấp quyền micro.'); stopListening(); });
+      }
+
+      function connectLive(L, C) {
+        C.ready = false;
+        const ws = C.ws = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=' + encodeURIComponent(state.geminiKey.trim()));
+        const terms = state.glossary.slice(0, 40).map(g => `${g.en} = ${g.vi}`).join('; ');
+        ws.onopen = () => {
+          const gen = { responseModalities: ['AUDIO'], translationConfig: { targetLanguageCode: C.tl, echoTargetLanguage: false } };
+          const tx = { inputAudioTranscription: {}, outputAudioTranscription: {} };
+          const setup = { model: 'models/' + LIVE_MODELS[C.model], generationConfig: gen };
+          Object.assign(C.legacy ? gen : setup, tx);
+          if (terms && !C.plain) setup.systemInstruction = { parts: [{ text: 'When translating, use these terms (English = Vietnamese): ' + terms }] };
+          ws.send(JSON.stringify({ setup }));
+        };
+        ws.onmessage = async (ev) => {
+          const msg = JSON.parse(typeof ev.data === 'string' ? ev.data : await ev.data.text());
+          if (live !== L) return;
+          if (msg.setupComplete) {
+            C.ready = true; C.retries = 0;
+            showToast(terms && C.plain ? 'Đã kết nối (mô hình này không nhận thuật ngữ).' : 'Đã kết nối. Mời nói.');
+          }
+          if (msg.goAway) { ws.close(); return; }
+          const c = msg.serverContent;
+          if (!c) return;
+          if (c.interrupted) stopPlayback(C);
+          ((c.modelTurn && c.modelTurn.parts) || []).forEach(p => p.inlineData && playPcm(L, C, p.inlineData.data));
+          const a = c.inputTranscription && c.inputTranscription.text;
+          const b = c.outputTranscription && c.outputTranscription.text;
+          if (a) C.src += a;
+          if (b) C.dst += b;
+          if (a || b) {
+            if (C.dst || !opt.two) setStageText('', C.src.trim(), C.dst.trim(), '');
+            clearTimeout(C.idle);
+            C.idle = setTimeout(() => commitLive(C), 1500);
+          }
+          if (c.turnComplete || (b && /[.?!…]\s*$/.test(C.dst) && C.dst.length > 40)) commitLive(C);
+        };
+        ws.onclose = (ev) => {
+          if (live !== L || C.ws !== ws) return;
+          if (!C.ready) {
+            if (!C.legacy && /unknown name/i.test(ev.reason)) C.legacy = true;
+            else if (!C.plain && terms) C.plain = true;
+            else { C.model += 1; C.legacy = C.plain = false; }
+            if (C.model < LIVE_MODELS.length) return connectLive(L, C);
+          } else if (C.retries++ < 2) {
+            commitLive(C);
+            return connectLive(L, C);
+          }
+          fallBack(ev.reason || ('mã ' + ev.code));
+        };
+      }
+
+      // Live lỗi hoặc mất mạng -> chuyển sang chế độ thường
+      function fallBack(why) {
+        fellBack = true;
+        stopListening();
+        liveOn = false; paintLive();
+        startListening();
+        el.bannerMessage.textContent = `Giọng Live bị gián đoạn (${why}). Đã chuyển sang chế độ thường; nếu micro chưa nghe, hãy bấm nút micro.`;
+        el.banner.classList.remove('hidden'); el.banner.classList.add('flex');
+      }
+      window.addEventListener('offline', () => { if (live) fallBack('mất mạng'); });
+      window.addEventListener('online', () => {
+        if (!fellBack) return;
+        fellBack = false; liveOn = true; paintLive();
+        if (state.isListening) { stopListening(); startListening(); }
+      });
+
+      // Micro -> PCM 16 kHz
+      function sendMic(L, data) {
+        // Hai chiều dùng loa ngoài: tạm ngưng thu khi đang phát, tránh dịch lặp
+        if (opt.two && !opt.ear && L.ch.some(C => C.next + 0.3 > L.out.currentTime && C.next)) return;
+        const step = L.inp.sampleRate / 16000;
+        const pcm = new Int16Array(Math.floor(data.length / step));
+        for (let i = 0; i < pcm.length; i++) {
+          pcm[i] = Math.max(-1, Math.min(1, data[Math.floor(i * step)])) * 32767;
+        }
+        const msg = JSON.stringify({ realtimeInput: { audio: { data: btoa(String.fromCharCode(...new Uint8Array(pcm.buffer))), mimeType: 'audio/pcm;rate=16000' } } });
+        L.ch.forEach(C => { if (C.ready && C.ws.readyState === 1) C.ws.send(msg); });
+      }
+
+      // Phát PCM 24 kHz; chia tai: tiếng Việt bên trái, tiếng Anh bên phải
+      function playPcm(L, C, b64) {
+        if (!state.autoSpeak) return;
+        const bin = atob(b64);
+        const n = bin.length >> 1;
+        if (!n) return;
+        const buf = L.out.createBuffer(1, n, 24000);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) {
+          let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
+          if (v >= 32768) v -= 65536;
+          ch[i] = v / 32768;
+        }
+        const node = L.out.createBufferSource();
+        node.buffer = buf;
+        if (opt.two && opt.ear && L.out.createStereoPanner) {
+          const pan = L.out.createStereoPanner();
+          pan.pan.value = C.tl === 'vi' ? -1 : 1;
+          node.connect(pan); pan.connect(L.out.destination);
+        } else node.connect(L.out.destination);
+        C.next = Math.max(C.next, L.out.currentTime + 0.05);
+        node.start(C.next);
+        C.next += buf.duration;
+        C.nodes.push(node);
+        node.onended = () => { C.nodes = C.nodes.filter(x => x !== node); };
+      }
+
+      function stopPlayback(C) {
+        C.nodes.forEach(x => { try { x.stop(); } catch (e) {} });
+        C.nodes = []; C.next = 0;
+      }
+
+      function commitLive(C) {
+        clearTimeout(C.idle);
+        const source = C.src.trim(), target = C.dst.trim();
+        C.src = ''; C.dst = '';
+        if (!target) return;
+        const direction = C.tl === 'vi' ? 'en-vi' : 'vi-en';
+        state.entries.push({
+          id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          time: nowTimeStr(),
+          speaker: direction === 'en-vi' ? 'Khách hàng' : 'Tôi',
+          direction, source, target, aiRefined: true, starred: false
+        });
+        writeStorage(STORAGE_KEY_TRANSCRIPT, state.entries);
+        state.currentSourceText = source;
+        state.currentTargetText = target;
+        setStageText(source, '', target, '');
+        renderTranscript();
+        renderFullscreenFeed();
+      }
+
+      function stopLive() {
+        const L = live;
+        if (!L) return;
+        L.ch.forEach(commitLive);
+        live = null;
+        L.ch.forEach(C => { if (C.ws) C.ws.close(); stopPlayback(C); });
+        if (L.proc) L.proc.disconnect();
+        if (L.stream) L.stream.getTracks().forEach(t => t.stop());
+        L.inp.close(); L.out.close();
+      }
+
+      // Tùy chọn Live + không lưu API Key
+      const box = document.createElement('div');
+      box.className = 'w-full flex flex-wrap gap-x-4 text-xs text-slate-300';
+      box.innerHTML = [['two', 'Dịch 2 chiều tự động'], ['ear', 'Đeo tai nghe (Việt: trái, Anh: phải)'], ['forget', 'Không lưu API Key trên máy']]
+        .map(([k, t]) => `<label class="flex items-center gap-2 py-2"><input type="checkbox" class="w-5 h-5" data-k="${k}"${opt[k] ? ' checked' : ''}>${t}</label>`).join('');
+      document.getElementById('btn-live-voice').parentElement.appendChild(box);
+      const dropKey = () => { if (opt.forget) writeStorage(STORAGE_KEY_AI_KEY, ''); else if (state.geminiKey) writeStorage(STORAGE_KEY_AI_KEY, state.geminiKey); };
+      box.addEventListener('change', (e) => {
+        opt[e.target.dataset.k] = e.target.checked;
+        writeStorage(OPT_KEY, opt);
+        dropKey();
+        if (state.isListening && e.target.dataset.k !== 'forget') { stopListening(); startListening(); }
+      });
+      el.aiKeySave.addEventListener('click', () => setTimeout(dropKey, 0));
+
+      document.getElementById('btn-live-voice').addEventListener('click', () => {
+        if (!state.geminiKey) {
+          liveOn = true; writeStorage(LIVE_KEY, true); paintLive();
+          showToast('Dán Gemini API Key để dùng giọng thật');
+          el.btnAiSettings.click();
+          return;
+        }
+        const was = state.isListening;
+        if (was) stopListening();
+        liveOn = !liveOn; writeStorage(LIVE_KEY, liveOn); paintLive();
+        if (was) startListening();
+      });
+      el.btnAiListenToggle.addEventListener('click', () => {
+        if (state.geminiKey && !state.aiDirectListen && liveOn) {
+          if (state.isListening) stopListening();
+          liveOn = false; writeStorage(LIVE_KEY, false); paintLive();
+        }
+      }, true);
+      paintLive();
+
       function startListening() {
         unlockAudio();
+        if (liveOn && state.geminiKey) {
+          startLive();
+          return;
+        }
         if (state.aiDirectListen) {
           startAiDirectListening();
           return;
@@ -2842,6 +3075,7 @@
       function stopListening() {
         shouldRestart = false;
         state.isListening = false;
+        stopLive();
         stopAiDirectListening();
         if (recognition) {
           try {
