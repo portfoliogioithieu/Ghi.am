@@ -86,6 +86,37 @@
       display: inline-flex !important;
     }
   </style>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink:#10243e; --teal:#0f766e; --line:#d9e1ea; --paper:#f3f6f9; }
+    html, body { font-family:'Be Vietnam Pro', system-ui, sans-serif; }
+    body:not(.dark), html:not(.dark) body { background:var(--paper); }
+    .dark body, body.dark { background:#0b1626; }
+    #app-root > header { background:var(--ink); border-color:var(--ink); color:#fff; }
+    #app-root > header p { color:#b8c7da; }
+    #header-tools > button:not(#btn-new-meeting), #header-tools select, #header-tools > div { background:#1b3354; border-color:#31496b; color:#fff; min-height:40px; }
+    #header-tools option { color:#111; background:#fff; }
+    #btn-new-meeting { background:var(--teal); min-height:40px; }
+    #stage-section > div { background:var(--ink); border-color:var(--ink); border-radius:20px; }
+    #live-target-text { line-height:1.55; }
+    #btn-toggle-mic { min-height:52px; justify-content:center; font-size:16px; border-radius:14px; }
+    #btn-opts { border:1px solid #31496b; border-radius:10px; padding:10px 14px; font-size:13px; font-weight:600; }
+    button:focus-visible, select:focus-visible { outline:3px solid #2dd4bf; outline-offset:2px; }
+    @media (max-width:767px) {
+      #app-root { padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px)); }
+      body:not(.show-opts) #header-tools > *:not(#btn-direction):not(#foreign-select):not(#btn-new-meeting) { display:none; }
+      body:not(.show-opts) #stage-tools > *:not(#btn-live-voice) { display:none; }
+      #stage-tools > button, #stage-tools label { min-height:40px; }
+      #header-tools { width:100%; }
+      #header-tools > select, #header-tools > #btn-direction { flex:1; justify-content:center; font-size:14px; }
+      #mic-dock { position:fixed; left:0; right:0; bottom:0; z-index:40; flex-wrap:nowrap; padding:12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); background:var(--ink); box-shadow:0 -6px 20px rgba(16,36,62,.25); }
+      #mic-dock #btn-toggle-mic { flex:1; }
+      #mic-dock #btn-demo { display:none; }
+      #mic-dock #btn-end-meeting { min-height:52px; }
+      #toast { bottom:100px; }
+    }
+    .presentation-mode #mic-dock { position:static; }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
   <div id="app-root" class="flex flex-col min-h-screen max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-4 gap-3 sm:gap-4">
@@ -108,7 +139,8 @@
         </div>
       </div>
 
-      <div class="flex items-center flex-wrap gap-2">
+      <button id="btn-opts" type="button" class="md:hidden" aria-expanded="false" onclick="this.setAttribute('aria-expanded', document.body.classList.toggle('show-opts'))">Tùy chọn</button>
+      <div id="header-tools" class="flex items-center flex-wrap gap-2">
         <!-- New Meeting Button -->
         <button id="btn-new-meeting" type="button" title="Bắt đầu một cuộc họp mới" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
           <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
@@ -128,6 +160,7 @@
         </div>
 
         <!-- Direction Toggle -->
+        <select id="foreign-select" aria-label="Chọn ngoại ngữ" class="px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold"><option value="en">Tiếng Anh</option><option value="zh">Tiếng Trung (phổ thông)</option></select>
         <button id="btn-direction" type="button" title="Đổi chiều dịch" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold transition">
           <span id="dir-label">Anh → Việt</span>
           <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
@@ -202,7 +235,7 @@
                 Màn hình phiên dịch trực tiếp
               </span>
             </div>
-            <div class="flex items-center flex-wrap sm:justify-end gap-1.5">
+            <div id="stage-tools" class="flex items-center flex-wrap sm:justify-end gap-1.5">
               <span id="engine-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
                 Dịch: Tức thời
               </span>
@@ -291,7 +324,7 @@
 
           <!-- Main Stage Action Controls -->
           <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
-            <div class="flex flex-wrap items-center gap-2">
+            <div id="mic-dock" class="flex flex-wrap items-center gap-2">
               <button id="btn-toggle-mic" type="button" class="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-semibold text-sm shadow-md transition">
                 <i id="mic-icon" data-lucide="mic" class="w-4 h-4"></i>
                 <span id="mic-btn-text">Bắt đầu nghe</span>
@@ -1173,6 +1206,11 @@
       }
 
       function getLangPair() {
+        if (readStorage('meeting_interp_foreign_v1', 'en') === 'zh') {
+          return state.direction === 'en-vi'
+            ? { sl: 'zh-CN', tl: 'vi', recognitionLang: 'zh-CN', ttsLang: 'vi-VN', srcLabel: '中文 (Đang nghe)', dstLabel: 'Tiếng Việt (Bản dịch)' }
+            : { sl: 'vi', tl: 'zh-CN', recognitionLang: 'vi-VN', ttsLang: 'zh-CN', srcLabel: 'Tiếng Việt (Đang nghe)', dstLabel: '中文 (Bản dịch)' };
+        }
         return state.direction === 'en-vi'
           ? { sl: 'en', tl: 'vi', recognitionLang: state.accent, ttsLang: 'vi-VN', srcLabel: 'English (Đang nghe)', dstLabel: 'Tiếng Việt (Bản dịch)' }
           : { sl: 'vi', tl: 'en', recognitionLang: 'vi-VN', ttsLang: 'en-US', srcLabel: 'Tiếng Việt (Đang nghe)', dstLabel: 'English (Bản dịch)' };
@@ -1321,7 +1359,7 @@
         const recentContext = state.entries.slice(-3).map(e => `- ${e.speaker}: ${e.source} => ${e.target}`).join('\n');
         const glossaryText = state.glossary.slice(0, 15).map(g => `${g.en} = ${g.vi}`).join('; ');
 
-        const targetLangName = tl === 'vi' ? 'tiếng Việt công sở tự nhiên, chuẩn xác, mạch lạc' : 'natural professional business English';
+        const targetLangName = tl === 'vi' ? 'tiếng Việt công sở tự nhiên, chuẩn xác, mạch lạc' : (tl === 'zh-CN' ? 'tiếng Trung phổ thông giản thể, trang trọng, chính xác' : 'natural professional business English');
         const prompt = [
           `Bạn là phiên dịch viên hội nghị chuyên nghiệp. Hãy dịch câu phát biểu sau sang ${targetLangName}.`,
           'Quy tắc bắt buộc:',
@@ -1401,7 +1439,7 @@
           `Return ONLY compact JSON ${schemaHint}.`,
           pair.tl === 'vi'
             ? 'Make "t" natural, concise, fluent Vietnamese.'
-            : 'Make "t" natural, concise business English.',
+            : (pair.tl === 'zh-CN' ? 'Make "t" accurate business Simplified Chinese.' : 'Make "t" natural, concise business English.'),
           prevVi ? `Prev: ${prevVi}` : ''
         ].filter(Boolean).join(' ');
 
@@ -1496,14 +1534,23 @@
       async function generateMinutesWithGemini(rawDraft) {
         const apiKey = (state.geminiKey || '').trim();
         if (!apiKey || state.entries.length === 0) return null;
+        let entries = state.entries, sourceNote = 'Nguồn: bản dịch trong lúc họp, cần kiểm tra lại.';
+        if (state.audioParts && state.audioParts.length && !state.isListening) {
+          try {
+            entries = await buildFull(state.audioParts);
+            sourceNote = 'Nguồn: bản ghi âm được AI dịch lại, cần kiểm tra lại.';
+          } catch (e) {
+            showToast('Không dịch lại được ghi âm (' + e.message + '), dùng bản dịch trong họp');
+          }
+        }
 
         const model = state.geminiModel || 'gemini-3.5-flash-lite';
-        const starredBlock = state.entries.filter(e => e.starred).map(e => `- [ĐIỂM CHỐT ★ ${e.time}] ${e.speaker}: ${e.target} (EN: ${e.source})`).join('\n');
-        const transcriptBlock = (starredBlock ? `CÁC ĐIỂM CHỐT ĐÃ ĐÁNH DẤU ★:\n${starredBlock}\n\n` : '') + state.entries.map((e, i) => `${i + 1}. [${e.time}] ${e.speaker}${e.starred ? ' ★' : ''}\nEN: ${e.source}\nVI: ${e.target}`).join('\n');
+        const starredBlock = state.entries.filter(e => e.starred).map(e => `- [ĐIỂM CHỐT ★ ${e.time}] ${e.speaker}: ${e.target} (Gốc: ${e.source})`).join('\n');
+        const transcriptBlock = (starredBlock ? `CÁC ĐIỂM CHỐT ĐÃ ĐÁNH DẤU ★:\n${starredBlock}\n\n` : '') + entries.map((e, i) => `${i + 1}. [${e.time}] ${e.speaker}${e.starred ? ' ★' : ''}\nGốc: ${e.source}\nVI: ${e.target}`).join('\n');
         const title = (el.minutesTitle.value || '').trim() || 'Cuộc họp với khách hàng';
         const attendees = (el.minutesAttendees.value || '').trim() || 'Khách hàng, Đại diện công ty';
 
-        const prompt = `Hãy viết một BIÊN BẢN & TÓM TẮT CUỘC HỌP chuyên nghiệp bằng tiếng Việt (văn bản thuần, không dùng ký tự markdown ** hoặc #) từ nội dung trao đổi sau:\nTên cuộc họp: ${title}\nThành phần: ${attendees}\n\nYêu cầu cấu trúc rõ ràng gồm:\nI. TÓM TẮT TỔNG QUAN (3-4 câu ngắn gọn)\nII. CÁC NỘI DUNG & YÊU CẦU CHÍNH CỦA KHÁCH HÀNG\nIII. MỐC THỜI GIAN, BÁO GIÁ & THỎA THUẬN QUAN TRỌNG\nIV. CÁC QUYẾT ĐỊNH ĐÃ CHỐT\nV. VIỆC CẦN LÀM TIẾP THEO: mỗi việc một dòng gồm Việc | Người phụ trách | Hạn (không được nêu thì ghi "Chưa xác định", tuyệt đối không tự suy đoán)\n\nNội dung cuộc họp:\n${transcriptBlock}`;
+        const prompt = `Hãy viết một BIÊN BẢN & TÓM TẮT CUỘC HỌP chuyên nghiệp bằng tiếng Việt (văn bản thuần, không dùng ký tự markdown ** hoặc #) từ nội dung trao đổi sau:\nTên cuộc họp: ${title}\nThành phần: ${attendees}\n\nYêu cầu cấu trúc rõ ràng gồm:\nI. TÓM TẮT TỔNG QUAN (3-4 câu ngắn gọn)\nII. CÁC NỘI DUNG & YÊU CẦU CHÍNH CỦA KHÁCH HÀNG\nIII. MỐC THỜI GIAN, BÁO GIÁ & THỎA THUẬN QUAN TRỌNG\nIV. CÁC QUYẾT ĐỊNH ĐÃ CHỐT\nV. VIỆC CẦN LÀM TIẾP THEO: mỗi việc một dòng gồm Việc | Người phụ trách | Hạn (không được nêu thì ghi "Chưa xác định", tuyệt đối không tự suy đoán)\n\nQuy tắc bắt buộc: chỉ ghi điều có trong nội dung; không suy đoán tên người, con số, giá, hạn hay quyết định. Đề xuất chưa được đồng ý thì không ghi là đã chốt. Giữ nguyên con số và đơn vị. Thêm mục ĐIỂM CẦN XÁC NHẬN LẠI cho chỗ nghe không rõ hoặc mâu thuẫn.\n\nNội dung cuộc họp:\n${transcriptBlock}`;
 
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
         try {
@@ -1512,7 +1559,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.3, maxOutputTokens: 4096 }
+              generationConfig: { temperature: 0.1, maxOutputTokens: 16384 }
             })
           });
           if (!res.ok) return null;
@@ -1521,8 +1568,8 @@
             ? data.candidates[0].content.parts.map(p => p.text || '').join('').trim()
             : '';
           if (!out) return null;
-          const appendix = state.entries.map((e, i) => `${i + 1}. [${e.time}] ${e.speaker}\n   EN: ${e.source}\n   VI: ${e.target}`).join('\n\n');
-          return `${out}\n\nVI. PHỤ LỤC NGUYÊN VĂN SONG NGỮ (ANH - VIỆT)\n${appendix}`;
+          const appendix = entries.map((e, i) => `${i + 1}. [${e.time}] ${e.speaker}\n   Gốc: ${e.source}\n   VI: ${e.target}`).join('\n\n');
+          return `${sourceNote}\n\n${out}\n\nVI. PHỤ LỤC NGUYÊN VĂN SONG NGỮ \n${appendix}`;
         } catch (e) {
           return null;
         }
@@ -1690,14 +1737,16 @@
       // ---------- UI Status & Stage Updates ----------
       function updateStatusUI() {
         const pair = getLangPair();
-        el.dirLabel.textContent = state.direction === 'en-vi' ? 'Anh → Việt' : 'Việt → Anh';
+        const zh = readStorage('meeting_interp_foreign_v1', 'en') === 'zh';
+        const name = zh ? 'Trung' : 'Anh';
+        el.dirLabel.textContent = state.direction === 'en-vi' ? `${name} → Việt` : `Việt → ${name}`;
         el.sourceLangPill.textContent = pair.srcLabel;
         el.targetLangPill.textContent = pair.dstLabel;
         el.manualInput.placeholder = state.direction === 'en-vi'
           ? 'Nhập hoặc dán câu tiếng Anh để dịch ngay sang tiếng Việt (Enter để gửi)...'
           : 'Nhập hoặc dán câu tiếng Việt để dịch ngay sang tiếng Anh (Enter để gửi)...';
         el.accentSelect.classList.toggle('opacity-50', state.direction === 'vi-en');
-        el.accentSelect.disabled = state.direction === 'vi-en';
+        el.accentSelect.disabled = zh || state.direction === 'vi-en';
 
         // Font sizing (compact readable default)
         const isWarnShown = (el.liveTargetFinal.textContent || '').startsWith('⚠️');
@@ -2327,10 +2376,10 @@
         }
         if (state.isRecordingAudio) return;
         try {
-          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
           const mime = getSupportedAudioMime();
           state.recordedAudioMime = mime || 'audio/webm';
-          mediaRecorder = mime ? new MediaRecorder(mediaStream, { mimeType: mime }) : new MediaRecorder(mediaStream);
+          mediaRecorder = new MediaRecorder(mediaStream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : { audioBitsPerSecond: 32000 });
           audioChunks = [];
 
           mediaRecorder.ondataavailable = (ev) => {
@@ -2342,6 +2391,7 @@
             if (audioChunks.length > 0) {
               const blob = new Blob(audioChunks, { type: state.recordedAudioMime });
               state.recordedAudioBlob = blob;
+              (state.audioParts = state.audioParts || []).push(blob);
               if (state.recordedAudioUrl) URL.revokeObjectURL(state.recordedAudioUrl);
               state.recordedAudioUrl = URL.createObjectURL(blob);
               el.liveAudioPlayer.src = state.recordedAudioUrl;
@@ -2359,6 +2409,8 @@
           };
 
           mediaRecorder.start(1000);
+          clearInterval(segmentTimer);
+          segmentTimer = setInterval(rollSegment, 5 * 60 * 1000);
           state.isRecordingAudio = true;
           updateStatusUI();
         } catch (err) {
@@ -2367,7 +2419,25 @@
         }
       }
 
+      // Cắt bản ghi mỗi 5 phút, micro vẫn thu liên tục
+      let segmentTimer = null;
+      function rollSegment() {
+        const old = mediaRecorder;
+        if (!old || old.state !== 'recording') return;
+        const oldChunks = audioChunks;
+        const next = new MediaRecorder(mediaStream, { mimeType: old.mimeType, audioBitsPerSecond: 32000 });
+        audioChunks = [];
+        next.ondataavailable = (ev) => { if (ev.data.size > 0) audioChunks.push(ev.data); };
+        next.onstop = old.onstop;
+        old.ondataavailable = (ev) => { if (ev.data.size > 0) oldChunks.push(ev.data); };
+        old.onstop = () => (state.audioParts = state.audioParts || []).push(new Blob(oldChunks, { type: state.recordedAudioMime }));
+        next.start(1000);
+        old.stop();
+        mediaRecorder = next;
+      }
+
       function stopAudioRecording() {
+        clearInterval(segmentTimer);
         if (mediaRecorder && mediaRecorder.state !== 'inactive') {
           try {
             mediaRecorder.stop();
@@ -2843,6 +2913,8 @@
       let fellBack = false;
 
       function startLive() {
+        stopLive();          // không bao giờ chạy hai phiên chồng nhau
+        stopTranslationReplay();
         stopDemo();
         clearVoiceQueue();
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -2859,7 +2931,7 @@
             L.inp.createMediaStreamSource(stream).connect(L.proc);
             L.proc.connect(L.inp.destination);
             startAudioRecording();
-            (opt.two ? ['vi', 'en'] : [getLangPair().tl]).forEach(tl => {
+            (opt.two ? ['vi', readStorage('meeting_interp_foreign_v1', 'en') === 'zh' ? 'zh-Hans' : 'en'] : [getLangPair().tl.replace('zh-CN', 'zh-Hans')]).forEach(tl => {
               const C = { tl, src: '', dst: '', model: 0, legacy: false, plain: false, ready: false, next: 0, nodes: [], retries: 0 };
               L.ch.push(C);
               connectLive(L, C);
@@ -2877,7 +2949,7 @@
           const tx = { inputAudioTranscription: {}, outputAudioTranscription: {} };
           const setup = { model: 'models/' + LIVE_MODELS[C.model], generationConfig: gen };
           Object.assign(C.legacy ? gen : setup, tx);
-          if (terms && !C.plain) setup.systemInstruction = { parts: [{ text: 'When translating, use these terms (English = Vietnamese): ' + terms }] };
+          if (terms && !C.plain) setup.systemInstruction = { parts: [{ text: 'When translating, use these terms (foreign term = Vietnamese): ' + terms }] };
           ws.send(JSON.stringify({ setup }));
         };
         ws.onmessage = async (ev) => {
@@ -2937,11 +3009,11 @@
       // Micro -> PCM 16 kHz
       function sendMic(L, data) {
         // Hai chiều dùng loa ngoài: tạm ngưng thu khi đang phát, tránh dịch lặp
-        if (opt.two && !opt.ear && L.ch.some(C => C.next + 0.3 > L.out.currentTime && C.next)) return;
+        const mute = !opt.ear && L.ch.some(C => C.next && C.next + 0.8 > L.out.currentTime);
         const step = L.inp.sampleRate / 16000;
         const pcm = new Int16Array(Math.floor(data.length / step));
         for (let i = 0; i < pcm.length; i++) {
-          pcm[i] = Math.max(-1, Math.min(1, data[Math.floor(i * step)])) * 32767;
+          pcm[i] = mute ? 0 : Math.max(-1, Math.min(1, data[Math.floor(i * step)])) * 32767;
         }
         const msg = JSON.stringify({ realtimeInput: { audio: { data: btoa(String.fromCharCode(...new Uint8Array(pcm.buffer))), mimeType: 'audio/pcm;rate=16000' } } });
         L.ch.forEach(C => { if (C.ready && C.ws.readyState === 1) C.ws.send(msg); });
@@ -2967,9 +3039,9 @@
           pan.pan.value = C.tl === 'vi' ? -1 : 1;
           node.connect(pan); pan.connect(L.out.destination);
         } else node.connect(L.out.destination);
-        C.next = Math.max(C.next, L.out.currentTime + 0.05);
-        node.start(C.next);
-        C.next += buf.duration;
+        const at = Math.max((opt.ear ? C.next : L.next) || 0, L.out.currentTime + 0.05);
+        node.start(at);
+        C.next = L.next = at + buf.duration;
         C.nodes.push(node);
         node.onended = () => { C.nodes = C.nodes.filter(x => x !== node); };
       }
@@ -3025,6 +3097,16 @@
       });
       el.aiKeySave.addEventListener('click', () => setTimeout(dropKey, 0));
 
+      const foreignSelect = document.getElementById('foreign-select');
+      foreignSelect.value = readStorage('meeting_interp_foreign_v1', 'en');
+      foreignSelect.addEventListener('change', () => {
+        const was = state.isListening;
+        if (was) stopListening();
+        writeStorage('meeting_interp_foreign_v1', foreignSelect.value);
+        populateVoices();
+        updateStatusUI();
+        if (was) startListening();
+      });
       document.getElementById('btn-live-voice').addEventListener('click', () => {
         if (!state.geminiKey) {
           liveOn = true; writeStorage(LIVE_KEY, true); paintLive();
@@ -3044,6 +3126,96 @@
         }
       }, true);
       paintLive();
+
+      // ---------- Dịch lại đầy đủ từ bản ghi âm ----------
+      const fullCache = new WeakMap();
+      let fullBusy = false;
+
+      function wavBlob(samples) {
+        const v = new DataView(new ArrayBuffer(44 + samples.length * 2));
+        const str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+        str(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); str(8, 'WAVEfmt ');
+        v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+        str(36, 'data'); v.setUint32(40, samples.length * 2, true);
+        samples.forEach((x, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
+        return new Blob([v], { type: 'audio/wav' });
+      }
+
+      async function translateChunk(samples) {
+        const terms = state.glossary.map(g => `${g.en} = ${g.vi}`).join('; ');
+        const prompt = 'Đây là ghi âm cuộc họp tiếng Anh, tiếng Trung và tiếng Việt. Nghe toàn bộ và dịch ĐẦY ĐỦ từng câu của người nói (tiếng Anh hoặc Trung sang Việt; tiếng Việt sang ' + (readStorage('meeting_interp_foreign_v1', 'en') === 'zh' ? 'tiếng Trung giản thể' : 'tiếng Anh') + '): không tóm tắt, không bỏ ý, giữ nguyên mọi con số, đơn vị, tên riêng. Bỏ qua giọng máy đọc lại bản dịch. Không bịa phần nghe không rõ, ghi [không nghe rõ]. Trả về JSON: [{"s":"nguyên văn","t":"bản dịch","d":"en-vi hoặc vi-en"}].' + (terms ? ' Thuật ngữ: ' + terms : '');
+        const model = state.geminiModel || 'gemini-3.5-flash-lite';
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiKey.trim())}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: 'audio/wav', data: await blobToBase64(wavBlob(samples)) } }] }],
+            generationConfig: { temperature: 0.1, maxOutputTokens: 32768, responseMimeType: 'application/json' }
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const c = data.candidates && data.candidates[0];
+        if (!c || c.finishReason !== 'STOP') throw new Error('kết quả bị cắt hoặc rỗng');
+        return JSON.parse(c.content.parts.map(x => x.text || '').join(''));
+      }
+
+      async function buildFull(parts) {
+          const list = [];
+          for (let p = 0; p < parts.length; p++) {
+            if (!fullCache.has(parts[p])) {
+              const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 16000);
+              const samples = (await ctx.decodeAudioData(await parts[p].arrayBuffer())).getChannelData(0);
+              const out = [];
+              const size = 16000 * 240; // 4 phút mỗi lượt
+              for (let i = 0; i < samples.length; i += size) {
+                showToast(`Đang dịch lại: đoạn ${p + 1}/${parts.length}, ${Math.round(100 * i / samples.length)}%`);
+                out.push(...await translateChunk(samples.subarray(i, i + size)));
+              }
+              fullCache.set(parts[p], out);
+            }
+            list.push(...fullCache.get(parts[p]));
+          }
+          return list.map((x, i) => ({ id: 'full_' + i, time: '', speaker: x.d === 'vi-en' ? 'Tôi' : 'Khách hàng', direction: x.d === 'vi-en' ? 'vi-en' : 'en-vi', source: x.s, target: x.t }));
+      }
+
+      async function openFullTranslation(parts, liveEntries, title) {
+        if (!parts.length || !state.geminiKey) {
+          showToast('Không có ghi âm hoặc API Key: phát bản dịch trong cuộc họp');
+          playFullTranslationReplay(liveEntries, title);
+          return;
+        }
+        if (fullBusy) return;
+        fullBusy = true;
+        unlockAudio();
+        try {
+          showFull(await buildFull(parts));
+        } catch (e) {
+          showToast('Dịch lại không thành công: ' + e.message);
+        } finally {
+          fullBusy = false;
+        }
+      }
+
+      function showFull(list) {
+        const box = document.createElement('div');
+        box.className = 'fixed inset-0 bg-slate-950 text-white flex flex-col gap-3 p-4';
+        box.style.zIndex = 60;
+        box.innerHTML = '<div class="flex gap-2 text-sm font-bold"><button class="flex-1 py-3 rounded-lg bg-amber-500 text-slate-950">Nghe / Dừng</button><button class="flex-1 py-3 rounded-lg bg-slate-800">Tải văn bản</button><button class="flex-1 py-3 rounded-lg bg-slate-800">Đóng</button></div><div class="flex-1 overflow-y-auto flex flex-col gap-4">' +
+          list.map(e => `<div><p class="text-sm text-slate-400">${escapeHtml(e.source)}</p><p class="text-lg">${escapeHtml(e.target)}</p></div>`).join('') + '</div>';
+        const [play, save, close] = box.querySelectorAll('button');
+        play.onclick = () => playFullTranslationReplay(list, 'Bản dịch đầy đủ');
+        save.onclick = () => downloadFile(list.map(e => e.source + '\n' + e.target).join('\n\n'), 'ban-dich-day-du.txt', 'text/plain;charset=utf-8');
+        close.onclick = () => { stopTranslationReplay(); box.remove(); };
+        document.body.appendChild(box);
+      }
+
+      document.getElementById('btn-replay-translation').addEventListener('click', (e) => {
+        e.stopImmediatePropagation();
+        if (state.isListening) { showToast('Hãy dừng micro trước để chốt bản ghi âm'); return; }
+        openFullTranslation(state.audioParts || [], state.entries);
+      }, true);
 
       function startListening() {
         unlockAudio();
@@ -3337,6 +3509,7 @@
         pendingInterimText = '';
         lastCommittedNormalized = '';
         state.recordedAudioBlob = null;
+        state.audioParts = [];
         if (state.recordedAudioUrl) {
           URL.revokeObjectURL(state.recordedAudioUrl);
           state.recordedAudioUrl = null;
@@ -3394,6 +3567,7 @@
           entries: JSON.parse(JSON.stringify(state.entries)),
           minutes: minutesText,
           audioBlob: state.recordedAudioBlob || null,
+          audioParts: (state.audioParts || []).slice(),
           audioMime: state.recordedAudioMime || 'audio/webm'
         };
         try {
@@ -3769,7 +3943,7 @@
         }
         const dateStr = new Date().toISOString().slice(0, 10);
         const ext = getAudioExt(state.recordedAudioMime);
-        downloadBlobFile(state.recordedAudioBlob, `ghi-am-cuoc-hop-${dateStr}.${ext}`);
+        (state.audioParts && state.audioParts.length ? state.audioParts : [state.recordedAudioBlob]).forEach((b, i) => setTimeout(() => downloadBlobFile(b, `ghi-am-cuoc-hop-${dateStr}-phan-${i + 1}.${ext}`), i * 800));
         showToast(`Đã tải file ghi âm (.${ext})`);
       });
 
@@ -3799,6 +3973,7 @@
           entries: JSON.parse(JSON.stringify(state.entries)),
           minutes: minutesText,
           audioBlob: state.recordedAudioBlob || null,
+          audioParts: (state.audioParts || []).slice(),
           audioMime: state.recordedAudioMime || 'audio/webm'
         };
 
@@ -3821,7 +3996,7 @@
         if (!session) return;
 
         if (e.target.closest('.btn-archive-replay')) {
-          playFullTranslationReplay(session.entries || [], session.title);
+          openFullTranslation(session.audioParts || (session.audioBlob ? [session.audioBlob] : []), session.entries || [], session.title);
         } else if (e.target.closest('.btn-archive-del')) {
           await deleteSessionFromDB(sid);
           await refreshArchive();
@@ -3829,7 +4004,7 @@
         } else if (e.target.closest('.btn-archive-dl-audio')) {
           if (session.audioBlob) {
             const ext = getAudioExt(session.audioMime);
-            downloadBlobFile(session.audioBlob, `ghi-am-${sid}.${ext}`);
+            (session.audioParts && session.audioParts.length ? session.audioParts : [session.audioBlob]).forEach((b, i) => setTimeout(() => downloadBlobFile(b, `ghi-am-${sid}-phan-${i + 1}.${ext}`), i * 800));
             showToast('Đang tải file ghi âm...');
           }
         } else if (e.target.closest('.btn-archive-dl-txt')) {
@@ -3844,6 +4019,7 @@
           el.minutesOutput.value = session.minutes || '';
           if (session.audioBlob) {
             state.recordedAudioBlob = session.audioBlob;
+            state.audioParts = (session.audioParts || [session.audioBlob]).slice();
             state.recordedAudioMime = session.audioMime || 'audio/webm';
             if (state.recordedAudioUrl) URL.revokeObjectURL(state.recordedAudioUrl);
             state.recordedAudioUrl = URL.createObjectURL(session.audioBlob);
