@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phiên Dịch Cuộc Họp Trực Tiếp — EN ⇄ VI</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Segoe UI', 'Roboto', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Inter', 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.35); opacity: 0; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    .mic-pulse::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid #ef4444;
+      animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes wave-bar {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+    .wave-bar {
+      width: 3px;
+      border-radius: 9999px;
+      background-color: #ef4444;
+      animation: wave-bar 0.9s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.5);
+      border-radius: 9999px;
+    }
+    .dark .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+    }
+    .presentation-mode header,
+    .presentation-mode #sidebar-panel,
+    .presentation-mode #manual-input-wrap,
+    .presentation-mode #meeting-status-banner {
+      display: none !important;
+    }
+    .presentation-mode #stage-section {
+      min-height: 92vh;
+      justify-content: center;
+    }
+    .presentation-mode #presentation-exit-btn {
+      display: inline-flex !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <div id="app-root" class="flex flex-col min-h-screen max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-4 gap-3 sm:gap-4">
+
+    <!-- Top Header Bar -->
+    <header class="flex flex-wrap items-center justify-between gap-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 shadow-sm">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="languages" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">Phiên Dịch Cuộc Họp</h1>
+            <span id="status-badge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 whitespace-nowrap">
+              <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="status-text">Sẵn sàng</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Nghe trực tiếp và dịch phụ đề thời gian thực</p>
+        </div>
+      </div>
+
+      <div class="flex items-center flex-wrap gap-2">
+        <!-- Timer -->
+        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-mono font-medium text-slate-700 dark:text-slate-200">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span id="meeting-timer">00:00:00</span>
+        </div>
+
+        <!-- Direction Toggle -->
+        <button id="btn-direction" type="button" title="Đổi chiều dịch" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold transition">
+          <span id="dir-label">Anh → Việt</span>
+          <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
+        </button>
+
+        <!-- Accent Selector -->
+        <select id="accent-select" aria-label="Chọn giọng vùng miền" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="en-US">Anh - Mỹ (US)</option>
+          <option value="en-GB">Anh - Anh (UK)</option>
+          <option value="en-AU">Anh - Úc (AU)</option>
+          <option value="en-SG">Anh - Singapore</option>
+        </select>
+
+        <!-- Font size controls -->
+        <div class="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-800">
+          <button id="btn-font-dec" type="button" title="Giảm cỡ chữ phụ đề" class="px-2.5 py-1.5 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-700 transition">A−</button>
+          <span class="h-4 w-px bg-slate-200 dark:bg-slate-700"></span>
+          <button id="btn-font-inc" type="button" title="Tăng cỡ chữ phụ đề" class="px-2.5 py-1.5 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-700 transition">A+</button>
+        </div>
+
+        <!-- Presentation mode -->
+        <button id="btn-present" type="button" title="Chế độ trình chiếu phụ đề toàn màn hình" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-medium transition">
+          <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Trình chiếu</span>
+        </button>
+
+        <!-- Theme toggle -->
+        <button id="btn-theme" type="button" title="Đổi giao diện Sáng / Tối" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+          <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Browser support notice banner (hidden if supported) -->
+    <div id="meeting-status-banner" class="hidden items-center gap-2.5 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs sm:text-sm">
+      <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+      <span id="banner-message">Trình duyệt này chưa hỗ trợ nhận diện giọng nói tự động. Bạn vẫn có thể dùng <strong>Giả lập cuộc họp</strong> hoặc <strong>nhập văn bản thủ công</strong> ở bên dưới để dịch tức thì.</span>
+    </div>
+
+    <!-- Main Grid -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 flex-1 min-h-0">
+
+      <!-- Left / Hero: Live Interpreter Screen -->
+      <section id="stage-section" class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3 min-w-0">
+
+        <!-- Exit presentation button (visible only in presentation mode) -->
+        <button id="presentation-exit-btn" type="button" class="hidden self-end items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-medium hover:bg-slate-700 transition">
+          <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i>
+          Thoát trình chiếu
+        </button>
+
+        <!-- Primary Dual-Language Subtitle Screen -->
+        <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-7 shadow-lg border border-slate-800 flex flex-col justify-between gap-5 flex-1 min-h-[340px]">
+
+          <!-- Screen Top Metadata -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-3 border-b border-slate-800">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="wave-indicator" class="hidden items-center gap-0.5 h-6 shrink-0">
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+              </div>
+              <span id="stage-mode-label" class="text-xs font-semibold uppercase tracking-wider text-blue-400 whitespace-nowrap">
+                Màn hình phiên dịch trực tiếp
+              </span>
+            </div>
+            <div class="flex items-center flex-wrap sm:justify-end gap-1.5">
+              <span id="engine-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
+                Dịch: Tức thời
+              </span>
+              <span id="latency-badge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-900/50 text-emerald-300 border border-emerald-700/60">
+                0ms
+              </span>
+              <button id="btn-polish-toggle" type="button" title="Tự động trau chuốt câu chữ sang văn phong tiếng Việt chuẩn công sở" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md bg-blue-600/20 text-blue-300 hover:bg-blue-600/30 border border-blue-500/60 transition">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span id="polish-label">Văn phong: Chuẩn</span>
+              </button>
+              <button id="btn-tts-toggle" type="button" title="Tự động đọc bản dịch thành tiếng" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30 border border-emerald-500/60 transition">
+                <i id="tts-icon" data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                <span id="tts-label">Đọc voice: Bật</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Original Spoken Text Panel -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-400">
+              <span id="source-lang-pill" class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 font-semibold">English (Đang nghe)</span>
+              <span id="interim-indicator" class="hidden text-emerald-400 animate-pulse">● đang nhận diện...</span>
+            </div>
+            <p id="live-source-text" class="text-slate-200 font-medium leading-relaxed break-words min-h-[2.5rem]" style="font-size: 20px;">
+              <span id="live-source-final">Nhấn “Bắt đầu nghe” để ứng dụng ghi lại lời nói của khách hàng và tự động dịch sang tiếng Việt.</span><span id="live-source-interim" class="text-slate-400 italic"></span>
+            </p>
+          </div>
+
+          <!-- Divider with arrow -->
+          <div class="flex items-center gap-3">
+            <div class="h-px flex-1 bg-slate-800"></div>
+            <div class="w-7 h-7 rounded-full bg-blue-600/20 border border-blue-500/40 text-blue-400 flex items-center justify-center shrink-0">
+              <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+            </div>
+            <div class="h-px flex-1 bg-slate-800"></div>
+          </div>
+
+          <!-- Translated Output Panel -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="target-lang-pill" class="px-2 py-0.5 rounded bg-blue-600 text-white text-xs font-semibold">Tiếng Việt (Bản dịch)</span>
+              <span id="translating-indicator" class="hidden text-xs text-blue-300 animate-pulse">Đang dịch...</span>
+            </div>
+            <p id="live-target-text" class="text-amber-300 font-bold leading-snug break-words min-h-[3.5rem]" style="font-size: 30px;">
+              <span id="live-target-final">Bản dịch tiếng Việt sẽ xuất hiện rõ nét ngay tại đây.</span><span id="live-target-interim" class="text-amber-200/75 font-semibold"></span>
+            </p>
+          </div>
+
+          <!-- Main Stage Action Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="btn-toggle-mic" type="button" class="relative inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-semibold text-sm shadow-md transition">
+                <i id="mic-icon" data-lucide="mic" class="w-4 h-4"></i>
+                <span id="mic-btn-text">Bắt đầu nghe</span>
+              </button>
+
+              <button id="btn-demo" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 font-medium text-sm transition">
+                <i id="demo-icon" data-lucide="play-circle" class="w-4 h-4 text-emerald-400"></i>
+                <span id="demo-btn-text">Giả lập cuộc họp</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="voice-select" aria-label="Chọn giọng đọc" title="Chọn giọng đọc bản dịch" class="max-w-[160px] px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Giọng tự động</option>
+              </select>
+              <select id="voice-rate" aria-label="Tốc độ đọc" title="Tốc độ giọng đọc" class="px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="0.95">0.95x</option>
+                <option value="1.05" selected>1.05x</option>
+                <option value="1.15">1.15x</option>
+                <option value="1.3">1.3x</option>
+              </select>
+              <button id="btn-test-voice" type="button" title="Nghe thử giọng đọc" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 text-xs font-medium transition">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                Thử giọng
+              </button>
+              <button id="btn-copy-live" type="button" title="Sao chép câu hiện tại" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                Sao chép
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manual Input Bar (works offline/no-mic or quick corrections) -->
+        <div id="manual-input-wrap" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 shadow-sm">
+          <form id="manual-form" class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <input id="manual-input" type="text" placeholder="Nhập hoặc dán câu tiếng Anh để dịch ngay sang tiếng Việt (Enter để gửi)..." class="w-full pl-3.5 pr-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="speaker-select" aria-label="Người nói" class="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="Khách hàng">Khách hàng</option>
+                <option value="Tôi">Tôi</option>
+              </select>
+              <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition shrink-0">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                Dịch
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Meeting Transcript & Glossary -->
+      <aside id="sidebar-panel" class="lg:col-span-5 xl:col-span-4 flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden min-h-[420px] max-h-[calc(100vh-120px)]">
+
+        <!-- Tabs -->
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-3 pt-2.5">
+          <div class="flex gap-1">
+            <button id="tab-transcript" type="button" class="px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 transition">
+              Lịch sử (<span id="entry-count">0</span>)
+            </button>
+            <button id="tab-glossary" type="button" class="px-3 py-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition">
+              Thuật ngữ (<span id="glossary-count">0</span>)
+            </button>
+          </div>
+          <div class="flex items-center gap-1 pb-1.5">
+            <button id="btn-export-txt" type="button" title="Tải biên bản (.txt)" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-export-csv" type="button" title="Tải bảng Excel (.csv)" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-copy-all" type="button" title="Sao chép toàn bộ biên bản" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition">
+              <i data-lucide="clipboard-copy" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-clear-all" type="button" title="Xóa toàn bộ lịch sử" class="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 dark:text-slate-400 dark:hover:text-red-400 dark:hover:bg-red-950/40 transition">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Transcript Panel -->
+        <div id="panel-transcript" class="flex flex-col flex-1 min-h-0">
+          <!-- Search input -->
+          <div class="p-3 border-b border-slate-100 dark:border-slate-800">
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="search-input" type="text" placeholder="Tìm trong biên bản cuộc họp..." class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <!-- Entries List -->
+          <div id="transcript-list" class="flex-1 overflow-y-auto custom-scroll p-3 flex flex-col gap-2.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Glossary Panel -->
+        <div id="panel-glossary" class="hidden flex-col flex-1 min-h-0">
+          <form id="glossary-form" class="p-3 border-b border-slate-100 dark:border-slate-800 flex flex-col gap-2">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Lưu thuật ngữ chuyên ngành để tra cứu nhanh hoặc ưu tiên chuẩn hóa khi họp với khách hàng.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="glossary-en" type="text" placeholder="Tiếng Anh (vd: Lead time)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input id="glossary-vi" type="text" placeholder="Tiếng Việt (vd: TG giao hàng)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 text-white text-xs font-semibold transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              Thêm thuật ngữ
+            </button>
+          </form>
+          <div id="glossary-list" class="flex-1 overflow-y-auto custom-scroll p-3 flex flex-col gap-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Confirmation Modal (Clear All) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-xl flex flex-col gap-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-sm font-bold">Xóa toàn bộ lịch sử phiên dịch?</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Các câu đã ghi lại trong cuộc họp hiện tại sẽ bị xóa. Bạn có muốn xuất file trước khi xóa không?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="modal-cancel" type="button" class="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">Hủy</button>
+        <button id="modal-confirm" type="button" class="px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition">Xóa tất cả</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-all duration-200">
+    Đã sao chép
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Safe Storage ----------
+      const STORAGE_KEY_GLOSSARY = 'meeting_interp_glossary_v1';
+      const STORAGE_KEY_THEME = 'meeting_interp_theme_v1';
+      const STORAGE_KEY_TRANSCRIPT = 'meeting_interp_transcript_v1';
+
+      function readStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function writeStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // Ignore quota or sandbox storage errors
+        }
+      }
+
+      // ---------- App State ----------
+      const defaultGlossary = [
+        { id: 'g1', en: 'Lead time', vi: 'Thời gian giao hàng / thực hiện' },
+        { id: 'g2', en: 'Deliverable', vi: 'Sản phẩm bàn giao' },
+        { id: 'g3', en: 'Milestone', vi: 'Cột mốc tiến độ' },
+        { id: 'g4', en: 'Purchase order (PO)', vi: 'Đơn đặt hàng' },
+        { id: 'g5', en: 'Quotation', vi: 'Báo giá' },
+        { id: 'g6', en: 'Acceptance criteria', vi: 'Tiêu chí nghiệm thu' }
+      ];
+
+      const state = {
+        direction: 'en-vi', // 'en-vi' | 'vi-en'
+        accent: 'en-US',
+        isListening: false,
+        isDemoRunning: false,
+        autoSpeak: true,
+        polishMode: true,
+        voiceRate: 1.05,
+        selectedVoiceURI: '',
+        audioUnlocked: false,
+        fontSizeTarget: 30, // px
+        activeTab: 'transcript',
+        searchQuery: '',
+        entries: readStorage(STORAGE_KEY_TRANSCRIPT, []),
+        glossary: readStorage(STORAGE_KEY_GLOSSARY, defaultGlossary),
+        editingId: null,
+        timerSeconds: 0,
+        timerInterval: null,
+        demoInterval: null,
+        interimTimer: null,
+        translationSeq: 0,
+        currentSourceText: '',
+        currentTargetText: '',
+        engineUsed: 'Tự động'
+      };
+
+      // Offline phrase fallback dictionary for network errors
+      const offlineFallbackDict = [
+        ['good morning', 'chào buổi sáng'],
+        ['good afternoon', 'chào buổi chiều'],
+        ['thank you', 'cảm ơn bạn'],
+        ['could you please', 'bạn vui lòng có thể'],
+        ['delivery schedule', 'lịch giao hàng'],
+        ['project timeline', 'tiến độ dự án'],
+        ['budget', 'ngân sách'],
+        ['deadline', 'hạn chót'],
+        ['quotation', 'báo giá'],
+        ['confirm', 'xác nhận'],
+        ['meeting', 'cuộc họp'],
+        ['next week', 'tuần tới'],
+        ['next step', 'bước tiếp theo'],
+        ['price', 'giá'],
+        ['discount', 'chiết khấu']
+      ];
+
+      const demoScript = [
+        { speaker: 'Khách hàng', text: 'Good morning everyone, thank you for joining the meeting today.', vi: 'Chào buổi sáng mọi người, cảm ơn anh/chị đã tham dự buổi họp hôm nay.' },
+        { speaker: 'Khách hàng', text: 'We reviewed your quotation yesterday and the scope looks very solid.', vi: 'Chúng tôi đã xem báo giá của anh/chị hôm qua và thấy phạm vi công việc rất rõ ràng, hợp lý.' },
+        { speaker: 'Khách hàng', text: 'However, could you confirm the lead time for phase one delivery?', vi: 'Tuy nhiên, anh/chị vui lòng xác nhận thời gian giao hàng cho giai đoạn 1 được không?' },
+        { speaker: 'Khách hàng', text: 'Our launch deadline is the end of next month, so milestone tracking is critical.', vi: 'Thời hạn ra mắt của chúng tôi là cuối tháng sau, vì vậy việc theo dõi tiến độ từng cột mốc rất quan trọng.' },
+        { speaker: 'Khách hàng', text: 'If you can send the updated schedule by Friday, we will issue the purchase order.', vi: 'Nếu anh/chị gửi lịch trình cập nhật mới nhất trước thứ Sáu, chúng tôi sẽ phát hành đơn đặt hàng (PO).' }
+      ];
+
+      const commonMeetingPhrasebook = [
+        ['how are you today', 'Hôm nay anh/chị khỏe không?'],
+        ['how are you', 'Anh/chị khỏe không?'],
+        ['hello everyone', 'Xin chào mọi người.'],
+        ['hello', 'Xin chào.'],
+        ['hi everyone', 'Chào mọi người.'],
+        ['good morning everyone', 'Chào buổi sáng mọi người.'],
+        ['good morning', 'Chào buổi sáng.'],
+        ['good afternoon', 'Chào buổi chiều.'],
+        ['good evening', 'Chào buổi tối.'],
+        ['nice to meet you', 'Rất vui được gặp anh/chị.'],
+        ['can you hear me', 'Anh/chị có nghe rõ tôi nói không?'],
+        ['yes i can hear you', 'Vâng, tôi nghe rõ anh/chị nói.'],
+        ['thank you very much', 'Cảm ơn anh/chị rất nhiều.'],
+        ['thank you', 'Cảm ơn anh/chị.'],
+        ['you are welcome', 'Không có gì ạ.'],
+        ['let us get started', 'Chúng ta bắt đầu buổi họp nhé.'],
+        ["let's get started", 'Chúng ta bắt đầu buổi họp nhé.'],
+        ['let us start the meeting', 'Chúng ta bắt đầu cuộc họp nhé.'],
+        ['could you repeat that', 'Anh/chị có thể nhắc lại được không?'],
+        ['please speak slowly', 'Vui lòng nói chậm lại giúp tôi.'],
+        ['one moment please', 'Anh/chị vui lòng chờ một chút nhé.'],
+        ['we agree', 'Chúng tôi đồng ý.'],
+        ['that sounds good', 'Nghe rất hợp lý ạ.'],
+        ['we will send you an email', 'Chúng tôi sẽ gửi email cho anh/chị.'],
+        ['see you next week', 'Hẹn gặp lại anh/chị vào tuần tới.'],
+        ['have a great day', 'Chúc anh/chị một ngày tốt lành.']
+      ];
+
+      function findExactLocalDemoVi(text) {
+        const low = (text || '').trim().toLowerCase().replace(/[.?!,]+$/g, '');
+        if (!low) return '';
+        const exact = demoScript.find(d => d.text.toLowerCase().replace(/[.?!,]+$/g, '') === low);
+        if (exact) return exact.vi;
+        const phraseExact = commonMeetingPhrasebook.find(([en]) => en === low);
+        if (phraseExact) return phraseExact[1];
+        // Progressive prefix matching so demo streams smooth real Vietnamese word-by-word even offline
+        for (const d of demoScript) {
+          const dLow = d.text.toLowerCase();
+          if (dLow.startsWith(low) && low.length >= 4) {
+            const ratio = Math.min(1, low.length / dLow.length);
+            const viWords = d.vi.split(' ');
+            const count = Math.max(1, Math.round(viWords.length * ratio));
+            return viWords.slice(0, count).join(' ');
+          }
+        }
+        return '';
+      }
+
+      // ---------- DOM Elements ----------
+      const el = {
+        appRoot: document.getElementById('app-root'),
+        statusBadge: document.getElementById('status-badge'),
+        statusDot: document.getElementById('status-dot'),
+        statusText: document.getElementById('status-text'),
+        meetingTimer: document.getElementById('meeting-timer'),
+        btnDirection: document.getElementById('btn-direction'),
+        dirLabel: document.getElementById('dir-label'),
+        accentSelect: document.getElementById('accent-select'),
+        btnFontDec: document.getElementById('btn-font-dec'),
+        btnFontInc: document.getElementById('btn-font-inc'),
+        btnPresent: document.getElementById('btn-present'),
+        presentationExitBtn: document.getElementById('presentation-exit-btn'),
+        btnTheme: document.getElementById('btn-theme'),
+        themeIcon: document.getElementById('theme-icon'),
+        banner: document.getElementById('meeting-status-banner'),
+        bannerMessage: document.getElementById('banner-message'),
+        waveIndicator: document.getElementById('wave-indicator'),
+        engineBadge: document.getElementById('engine-badge'),
+        latencyBadge: document.getElementById('latency-badge'),
+        voiceSelect: document.getElementById('voice-select'),
+        voiceRate: document.getElementById('voice-rate'),
+        btnTestVoice: document.getElementById('btn-test-voice'),
+        btnPolishToggle: document.getElementById('btn-polish-toggle'),
+        polishLabel: document.getElementById('polish-label'),
+        btnTtsToggle: document.getElementById('btn-tts-toggle'),
+        ttsIcon: document.getElementById('tts-icon'),
+        ttsLabel: document.getElementById('tts-label'),
+        sourceLangPill: document.getElementById('source-lang-pill'),
+        targetLangPill: document.getElementById('target-lang-pill'),
+        interimIndicator: document.getElementById('interim-indicator'),
+        translatingIndicator: document.getElementById('translating-indicator'),
+        liveSourceText: document.getElementById('live-source-text'),
+        liveSourceFinal: document.getElementById('live-source-final'),
+        liveSourceInterim: document.getElementById('live-source-interim'),
+        liveTargetText: document.getElementById('live-target-text'),
+        liveTargetFinal: document.getElementById('live-target-final'),
+        liveTargetInterim: document.getElementById('live-target-interim'),
+        btnToggleMic: document.getElementById('btn-toggle-mic'),
+        micIcon: document.getElementById('mic-icon'),
+        micBtnText: document.getElementById('mic-btn-text'),
+        btnDemo: document.getElementById('btn-demo'),
+        demoIcon: document.getElementById('demo-icon'),
+        demoBtnText: document.getElementById('demo-btn-text'),
+        btnCopyLive: document.getElementById('btn-copy-live'),
+        manualForm: document.getElementById('manual-form'),
+        manualInput: document.getElementById('manual-input'),
+        speakerSelect: document.getElementById('speaker-select'),
+        tabTranscript: document.getElementById('tab-transcript'),
+        tabGlossary: document.getElementById('tab-glossary'),
+        panelTranscript: document.getElementById('panel-transcript'),
+        panelGlossary: document.getElementById('panel-glossary'),
+        entryCount: document.getElementById('entry-count'),
+        glossaryCount: document.getElementById('glossary-count'),
+        searchInput: document.getElementById('search-input'),
+        transcriptList: document.getElementById('transcript-list'),
+        glossaryForm: document.getElementById('glossary-form'),
+        glossaryEn: document.getElementById('glossary-en'),
+        glossaryVi: document.getElementById('glossary-vi'),
+        glossaryList: document.getElementById('glossary-list'),
+        btnExportTxt: document.getElementById('btn-export-txt'),
+        btnExportCsv: document.getElementById('btn-export-csv'),
+        btnCopyAll: document.getElementById('btn-copy-all'),
+        btnClearAll: document.getElementById('btn-clear-all'),
+        confirmModal: document.getElementById('confirm-modal'),
+        modalCancel: document.getElementById('modal-cancel'),
+        modalConfirm: document.getElementById('modal-confirm'),
+        toast: document.getElementById('toast')
+      };
+
+      // ---------- Utility Helpers ----------
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function nowTimeStr() {
+        const d = new Date();
+        return d.toLocaleTimeString('vi-VN', { hour12: false });
+      }
+
+      function formatDuration(sec) {
+        const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+        const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${h}:${m}:${s}`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.remove('opacity-0', 'pointer-events-none');
+        el.toast.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.add('opacity-0', 'pointer-events-none');
+          el.toast.classList.remove('opacity-100');
+        }, 2200);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        if (!text) {
+          showToast('Chưa có nội dung để sao chép');
+          return;
+        }
+        const fallback = () => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast(successMsg || 'Đã sao chép');
+          } catch (err) {
+            showToast('Không thể sao chép tự động');
+          }
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(successMsg || 'Đã sao chép');
+          }).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      let availableVoices = [];
+
+      function populateVoices() {
+        if (!('speechSynthesis' in window)) return;
+        availableVoices = window.speechSynthesis.getVoices() || [];
+        const pair = getLangPair();
+        const targetPrefix = pair.tl === 'vi' ? 'vi' : 'en';
+        const matching = availableVoices.filter(v => (v.lang || '').toLowerCase().startsWith(targetPrefix));
+        const listToShow = matching.length > 0 ? matching : availableVoices.slice(0, 12);
+
+        const prev = state.selectedVoiceURI;
+        el.voiceSelect.innerHTML = '<option value="">Giọng tự động</option>' +
+          listToShow.map(v => `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name.slice(0, 26))} (${escapeHtml(v.lang)})</option>`).join('');
+        if (prev && listToShow.some(v => v.voiceURI === prev)) {
+          el.voiceSelect.value = prev;
+        } else {
+          state.selectedVoiceURI = '';
+        }
+      }
+
+      if ('speechSynthesis' in window) {
+        populateVoices();
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
+      function unlockAudio() {
+        if (state.audioUnlocked || !('speechSynthesis' in window)) return;
+        try {
+          const silent = new SpeechSynthesisUtterance('');
+          silent.volume = 0;
+          window.speechSynthesis.speak(silent);
+          state.audioUnlocked = true;
+        } catch (e) {
+          // Ignore
+        }
+      }
+
+      function pickBestVoice(langCode) {
+        if (state.selectedVoiceURI) {
+          const chosen = availableVoices.find(v => v.voiceURI === state.selectedVoiceURI);
+          if (chosen) return chosen;
+        }
+        const prefix = (langCode || 'vi').toLowerCase().slice(0, 2);
+        const candidates = availableVoices.filter(v => (v.lang || '').toLowerCase().startsWith(prefix));
+        if (candidates.length === 0) return null;
+        // Prefer Google / Microsoft / natural voices for Vietnamese clarity
+        const preferred = candidates.find(v => /google|natural|hoaimy|namminh|an/i.test(v.name));
+        return preferred || candidates[0];
+      }
+
+      function speakText(text, langCode, force) {
+        if (!('speechSynthesis' in window) || !text) return;
+        if (text.startsWith('⚠️')) return;
+        const cleaned = text.replace(/\[Chưa kết nối.*?\]|\(dịch nhanh ngoại tuyến\)/g, '').trim();
+        if (!cleaned) return;
+        try {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending || force) {
+            window.speechSynthesis.cancel();
+          }
+          const utter = new SpeechSynthesisUtterance(cleaned);
+          const voice = pickBestVoice(langCode);
+          if (voice) {
+            utter.voice = voice;
+            utter.lang = voice.lang;
+          } else {
+            utter.lang = langCode;
+          }
+          utter.rate = state.voiceRate || 1.15;
+          utter.pitch = 1.0;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          // Ignore speech synthesis errors
+        }
+      }
+
+      function getLangPair() {
+        return state.direction === 'en-vi'
+          ? { sl: 'en', tl: 'vi', recognitionLang: state.accent, ttsLang: 'vi-VN', srcLabel: 'English (Đang nghe)', dstLabel: 'Tiếng Việt (Bản dịch)' }
+          : { sl: 'vi', tl: 'en', recognitionLang: 'vi-VN', ttsLang: 'en-US', srcLabel: 'Tiếng Việt (Đang nghe)', dstLabel: 'English (Bản dịch)' };
+      }
+
+      function applyGlossaryHints(text, direction) {
+        // Highlight glossary matches subtly or keep translation clean
+        return text;
+      }
+
+      function decodeHtmlEntities(str) {
+        const ta = document.createElement('textarea');
+        ta.innerHTML = str || '';
+        return ta.value;
+      }
+
+      function offlineTranslateFallback(text, sl) {
+        if (sl !== 'en') {
+          return '⚠️ Không kết nối được máy chủ dịch. Hãy kiểm tra mạng hoặc mở file HTML bằng trình duyệt Chrome/Edge.';
+        }
+        const localDemo = findExactLocalDemoVi(text);
+        if (localDemo) return localDemo;
+        return '⚠️ Bản xem trước đang bị chặn kết nối dịch. Hãy mở file HTML bằng Safari/Chrome để dịch tự do mọi câu.';
+      }
+
+      // ---------- Natural Business Vietnamese Polisher ----------
+      const viPhraseRefinements = [
+        // Meeting & business terminology fixes
+        [/\bthời gian dẫn\b/gi, 'thời gian giao hàng'],
+        [/\blệnh mua hàng\b/gi, 'đơn đặt hàng (PO)'],
+        [/\bđặt hàng mua\b/gi, 'đơn đặt hàng (PO)'],
+        [/\btiêu chuẩn chấp nhận\b/gi, 'tiêu chí nghiệm thu'],
+        [/\bphạm vi trông rất vững chắc\b/gi, 'phạm vi công việc rất rõ ràng và hợp lý'],
+        [/\btrông rất vững chắc\b/gi, 'rất rõ ràng và hợp lý'],
+        [/\brất vững chắc\b/gi, 'rất hợp lý'],
+        [/\btheo dõi cột mốc quan trọng\b/gi, 'theo dõi tiến độ từng cột mốc'],
+        [/\btheo dõi mốc quan trọng\b/gi, 'theo dõi tiến độ từng cột mốc'],
+        [/\btham gia cuộc họp hôm nay\b/gi, 'tham dự buổi họp hôm nay'],
+        [/\bcảm ơn bạn đã tham gia\b/gi, 'cảm ơn anh/chị đã tham dự'],
+        [/\bcó thể bạn xác nhận\b/gi, 'anh/chị vui lòng xác nhận'],
+        [/\bbạn có thể vui lòng\b/gi, 'anh/chị vui lòng'],
+        [/\bbạn vui lòng có thể\b/gi, 'anh/chị vui lòng'],
+        [/\bchúng tôi sẽ phát hành\b/gi, 'chúng tôi sẽ gửi'],
+        [/\bchúng tôi đã xem xét báo giá của bạn\b/gi, 'chúng tôi đã xem báo giá của anh/chị'],
+        [/\bcho giai đoạn một giao hàng\b/gi, 'cho việc bàn giao giai đoạn 1'],
+        [/\bgiai đoạn một giao hàng\b/gi, 'giai đoạn 1'],
+        [/\bhạn chót ra mắt của chúng tôi là\b/gi, 'thời hạn ra mắt dự kiến của chúng tôi là'],
+        [/\blịch trình cập nhật\b/gi, 'lịch trình cập nhật mới nhất'],
+        [/\bcuối tháng tới\b/gi, 'cuối tháng sau'],
+        [/\bvào thứ sáu\b/gi, 'vào thứ Sáu'],
+        [/\bvào thứ hai\b/gi, 'vào thứ Hai'],
+        [/\bvào thứ ba\b/gi, 'vào thứ Ba'],
+        [/\bvào thứ tư\b/gi, 'vào thứ Tư'],
+        [/\bvào thứ năm\b/gi, 'vào thứ Năm'],
+        [/\bvào thứ bảy\b/gi, 'vào thứ Bảy'],
+        // Soften stiff pronoun translations in B2B meetings
+        [/\bcảm ơn bạn\b/gi, 'cảm ơn anh/chị'],
+        [/\bchào buổi sáng mọi người\b/gi, 'chào buổi sáng anh/chị'],
+        [/\bbạn có thể gửi\b/gi, 'anh/chị có thể gửi'],
+        [/\bnếu bạn có thể\b/gi, 'nếu anh/chị có thể'],
+        [/\bvới bạn\b/gi, 'với anh/chị'],
+        [/\bcủa bạn\b/gi, 'của anh/chị'],
+        // Clean redundant phrasing & spacing
+        [/\bđược gọi là\b/gi, 'là'],
+        [/\s+([,.!?;:])/g, '$1'],
+        [/([,.!?;:])([^\s0-9])/g, '$1 $2'],
+        [/\s{2,}/g, ' ']
+      ];
+
+      function polishVietnamese(viText, enSource) {
+        if (!viText || !state.polishMode) return viText;
+        let out = viText.trim();
+
+        for (const [pattern, replacement] of viPhraseRefinements) {
+          out = out.replace(pattern, replacement);
+        }
+
+        // Apply user's custom Glossary term consistency gently when English source contains term
+        if (enSource && Array.isArray(state.glossary)) {
+          const srcLower = enSource.toLowerCase();
+          state.glossary.forEach(item => {
+            const enKey = (item.en || '').replace(/\(.*?\)/g, '').trim().toLowerCase();
+            if (enKey && srcLower.includes(enKey)) {
+              // If literal English term slipped through untranslated, replace with Vietnamese glossary term
+              const escaped = enKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              const re = new RegExp(`\\b${escaped}\\b`, 'gi');
+              const viClean = (item.vi || '').split('/')[0].trim();
+              if (viClean) {
+                out = out.replace(re, viClean);
+              }
+            }
+          });
+        }
+
+        // Clean capitalization at start of sentence
+        out = out.replace(/^\s*([a-zàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ])/, (m, c) => c.toUpperCase());
+        out = out.replace(/([.!?]\s+)([a-zàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ])/g, (m, p, c) => p + c.toUpperCase());
+
+        return out.trim();
+      }
+
+      // ---------- Instant Quality-First Translation Engine ----------
+      const translationCache = new Map();
+
+      function updateLatencyBadge(ms, engineName) {
+        el.engineBadge.textContent = `Dịch: ${engineName}`;
+        el.latencyBadge.textContent = `${ms}ms`;
+        el.latencyBadge.classList.remove('hidden');
+      }
+
+      async function fetchWithTimeout(url, timeoutMs) {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(tid);
+          return res;
+        } catch (e) {
+          clearTimeout(tid);
+          throw e;
+        }
+      }
+
+      async function fetchGoogleGTX(clean, sl, tl) {
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(clean)}`;
+        const res = await fetchWithTimeout(url, 2200);
+        if (!res.ok) throw new Error('GTX failed');
+        const data = await res.json();
+        if (Array.isArray(data) && Array.isArray(data[0])) {
+          const joined = data[0].map(part => (part && part[0]) ? part[0] : '').join('').trim();
+          if (joined && joined.toLowerCase() !== clean.toLowerCase()) {
+            return { text: joined, engine: 'Google chuẩn' };
+          }
+        }
+        throw new Error('GTX empty');
+      }
+
+      async function fetchMyMemory(clean, sl, tl) {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(sl)}|${encodeURIComponent(tl)}`;
+        const res = await fetchWithTimeout(url, 2500);
+        if (!res.ok) throw new Error('MyMemory failed');
+        const data = await res.json();
+        const raw = data && data.responseData && data.responseData.translatedText;
+        const translated = raw ? decodeHtmlEntities(raw).trim() : '';
+        if (translated && translated.toLowerCase() !== clean.toLowerCase()) {
+          return { text: translated, engine: 'MyMemory' };
+        }
+        throw new Error('MyMemory empty or echoed');
+      }
+
+      async function translateText(text, sl, tl) {
+        const clean = (text || '').trim();
+        if (!clean) return '';
+
+        const cacheKey = `${sl}|${tl}|${state.polishMode ? 'p' : 'r'}|${clean.toLowerCase()}`;
+        if (translationCache.has(cacheKey)) {
+          updateLatencyBadge(0, 'Cache');
+          return translationCache.get(cacheKey);
+        }
+
+        const t0 = performance.now();
+        let result = null;
+        try {
+          // Prioritize Google GTX for smoother, more natural Vietnamese; only fall back to MyMemory if GTX fails or is slow (>1100ms)
+          result = await Promise.any([
+            fetchGoogleGTX(clean, sl, tl),
+            new Promise((resolve, reject) => {
+              const t = setTimeout(() => {
+                fetchMyMemory(clean, sl, tl).then(resolve).catch(reject);
+              }, 1100);
+              // Allow rejection handling cleanly
+              void t;
+            })
+          ]);
+        } catch (err) {
+          // Try MyMemory directly once as backup
+          try {
+            result = await fetchMyMemory(clean, sl, tl);
+          } catch (err2) {
+            result = null;
+          }
+        }
+
+        const ms = Math.round(performance.now() - t0);
+        if (result && result.text) {
+          const finalOutput = (tl === 'vi') ? polishVietnamese(result.text, clean) : result.text;
+          state.engineUsed = result.engine;
+          updateLatencyBadge(ms, result.engine);
+          translationCache.set(cacheKey, finalOutput);
+          if (translationCache.size > 300) {
+            const firstKey = translationCache.keys().next().value;
+            translationCache.delete(firstKey);
+          }
+          return finalOutput;
+        }
+
+        if (sl === 'en' && tl === 'vi') {
+          const localDemo = findExactLocalDemoVi(clean);
+          if (localDemo) {
+            state.engineUsed = 'Từ điển nội bộ';
+            updateLatencyBadge(ms, 'Nội bộ');
+            return localDemo;
+          }
+        }
+        state.engineUsed = 'Chưa có mạng dịch';
+        updateLatencyBadge(ms, 'Mất kết nối');
+        el.banner.classList.remove('hidden');
+        el.banner.classList.add('flex');
+        el.bannerMessage.innerHTML = 'Không kết nối được máy chủ dịch trực tuyến (Google/MyMemory). Hãy đảm bảo bạn có Internet và mở file <strong>meeting_interpreter.html</strong> trực tiếp bằng Chrome hoặc Edge.';
+        return offlineTranslateFallback(clean, sl);
+      }
+
+      // ---------- Timer Management ----------
+      function startTimer() {
+        if (state.timerInterval) return;
+        state.timerInterval = setInterval(() => {
+          state.timerSeconds += 1;
+          el.meetingTimer.textContent = formatDuration(state.timerSeconds);
+        }, 1000);
+      }
+
+      function stopTimerIfIdle() {
+        if (!state.isListening && !state.isDemoRunning && state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+      }
+
+      // ---------- UI Status & Stage Updates ----------
+      function updateStatusUI() {
+        const pair = getLangPair();
+        el.dirLabel.textContent = state.direction === 'en-vi' ? 'Anh → Việt' : 'Việt → Anh';
+        el.sourceLangPill.textContent = pair.srcLabel;
+        el.targetLangPill.textContent = pair.dstLabel;
+        el.manualInput.placeholder = state.direction === 'en-vi'
+          ? 'Nhập hoặc dán câu tiếng Anh để dịch ngay sang tiếng Việt (Enter để gửi)...'
+          : 'Nhập hoặc dán câu tiếng Việt để dịch ngay sang tiếng Anh (Enter để gửi)...';
+        el.accentSelect.classList.toggle('opacity-50', state.direction === 'vi-en');
+        el.accentSelect.disabled = state.direction === 'vi-en';
+
+        // Font sizing
+        el.liveTargetText.style.fontSize = `${state.fontSizeTarget}px`;
+        el.liveSourceText.style.fontSize = `${Math.max(15, Math.round(state.fontSizeTarget * 0.66))}px`;
+
+        if (state.isListening) {
+          el.statusBadge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 whitespace-nowrap';
+          el.statusDot.className = 'w-2 h-2 rounded-full bg-red-500 animate-pulse';
+          el.statusText.textContent = 'Đang nghe...';
+          el.waveIndicator.classList.remove('hidden');
+          el.waveIndicator.classList.add('flex');
+          el.btnToggleMic.className = 'relative mic-pulse inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 active:scale-[0.99] text-white font-semibold text-sm shadow-md transition';
+          el.micBtnText.textContent = 'Tạm dừng nghe';
+          el.micIcon.setAttribute('data-lucide', 'mic-off');
+        } else if (state.isDemoRunning) {
+          el.statusBadge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 whitespace-nowrap';
+          el.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+          el.statusText.textContent = 'Đang giả lập';
+          el.waveIndicator.classList.remove('hidden');
+          el.waveIndicator.classList.add('flex');
+          el.btnToggleMic.className = 'relative inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-semibold text-sm shadow-md transition';
+          el.micBtnText.textContent = 'Bắt đầu nghe';
+          el.micIcon.setAttribute('data-lucide', 'mic');
+        } else {
+          el.statusBadge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 whitespace-nowrap';
+          el.statusDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+          el.statusText.textContent = 'Sẵn sàng';
+          el.waveIndicator.classList.add('hidden');
+          el.waveIndicator.classList.remove('flex');
+          el.btnToggleMic.className = 'relative inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-semibold text-sm shadow-md transition';
+          el.micBtnText.textContent = 'Bắt đầu nghe';
+          el.micIcon.setAttribute('data-lucide', 'mic');
+        }
+
+        if (state.isDemoRunning) {
+          el.demoBtnText.textContent = 'Dừng giả lập';
+          el.demoIcon.setAttribute('data-lucide', 'square');
+        } else {
+          el.demoBtnText.textContent = 'Giả lập cuộc họp';
+          el.demoIcon.setAttribute('data-lucide', 'play-circle');
+        }
+
+        if (state.polishMode) {
+          el.polishLabel.textContent = 'Văn phong: Chuẩn';
+          el.btnPolishToggle.className = 'inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md bg-blue-600/20 text-blue-300 hover:bg-blue-600/30 border border-blue-500/60 transition';
+        } else {
+          el.polishLabel.textContent = 'Văn phong: Sát nghĩa';
+          el.btnPolishToggle.className = 'inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md bg-slate-800 text-slate-400 hover:bg-slate-700 border border-slate-700 transition';
+        }
+
+        if (state.autoSpeak) {
+          el.ttsIcon.setAttribute('data-lucide', 'volume-2');
+          el.ttsLabel.textContent = 'Đọc voice: Bật';
+          el.btnTtsToggle.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30 border border-emerald-500/60 transition';
+        } else {
+          el.ttsIcon.setAttribute('data-lucide', 'volume-x');
+          el.ttsLabel.textContent = 'Đọc voice: Tắt';
+          el.btnTtsToggle.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-md bg-slate-800 text-slate-400 hover:bg-slate-700 border border-slate-700 transition';
+        }
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // ---------- Render Transcript & Glossary ----------
+      function renderTranscript() {
+        el.entryCount.textContent = String(state.entries.length);
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = q
+          ? state.entries.filter(item =>
+              item.source.toLowerCase().includes(q) ||
+              item.target.toLowerCase().includes(q) ||
+              item.speaker.toLowerCase().includes(q)
+            )
+          : state.entries;
+
+        if (filtered.length === 0) {
+          el.transcriptList.innerHTML = `
+            <div class="flex flex-col items-center justify-center text-center py-12 px-4 text-slate-400 dark:text-slate-500 gap-2">
+              <i data-lucide="message-square-text" class="w-8 h-8 opacity-60"></i>
+              <p class="text-xs font-medium">${q ? 'Không tìm thấy câu nào khớp từ khóa.' : 'Chưa có câu nào được ghi lại.'}</p>
+              ${q ? '' : '<p class="text-[11px]">Bấm <strong>Bắt đầu nghe</strong> hoặc <strong>Giả lập cuộc họp</strong> để bắt đầu phiên dịch.</p>'}
+            </div>
+          `;
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        // Show newest on top so latest meeting line is immediately visible
+        const itemsHtml = [...filtered].reverse().map(item => {
+          const isMe = item.speaker === 'Tôi';
+          const badgeClass = isMe
+            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+            : 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300';
+
+          if (state.editingId === item.id) {
+            return `
+              <div class="p-3 rounded-xl border border-blue-400 bg-blue-50/40 dark:bg-blue-950/30 flex flex-col gap-2" data-id="${escapeHtml(item.id)}">
+                <div class="flex items-center justify-between text-[11px] text-slate-500">
+                  <span class="font-semibold">${escapeHtml(item.speaker)} · ${escapeHtml(item.time)}</span>
+                  <span>Chỉnh sửa & dịch lại</span>
+                </div>
+                <textarea class="edit-source-input w-full p-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" rows="2">${escapeHtml(item.source)}</textarea>
+                <div class="flex justify-end gap-1.5">
+                  <button type="button" class="btn-cancel-edit px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-[11px] font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Hủy</button>
+                  <button type="button" class="btn-save-edit px-2.5 py-1 rounded-md bg-blue-600 text-white text-[11px] font-semibold hover:bg-blue-700">Lưu & dịch lại</button>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <article class="group p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50 hover:border-blue-300 dark:hover:border-blue-700 transition" data-id="${escapeHtml(item.id)}">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${badgeClass}">${escapeHtml(item.speaker)}</span>
+                  <span class="text-[11px] font-mono text-slate-400">${escapeHtml(item.time)}</span>
+                  <span class="text-[10px] text-slate-400 uppercase">${escapeHtml(item.direction === 'en-vi' ? 'EN→VI' : 'VI→EN')}</span>
+                </div>
+                <div class="flex items-center gap-0.5 opacity-80 sm:opacity-0 group-hover:opacity-100 transition">
+                  <button type="button" class="btn-entry-speak p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500" title="Đọc bản dịch">
+                    <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" class="btn-entry-edit p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500" title="Sửa & dịch lại">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" class="btn-entry-copy p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500" title="Sao chép">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" class="btn-entry-del p-1 rounded hover:bg-red-100 dark:hover:bg-red-900/40 text-slate-500 hover:text-red-600" title="Xóa dòng này">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed break-words">${escapeHtml(item.source)}</p>
+              <p class="text-sm font-semibold text-slate-900 dark:text-amber-300 mt-1 leading-snug break-words">${escapeHtml(item.target)}</p>
+            </article>
+          `;
+        }).join('');
+
+        el.transcriptList.innerHTML = itemsHtml;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderGlossary() {
+        el.glossaryCount.textContent = String(state.glossary.length);
+        if (state.glossary.length === 0) {
+          el.glossaryList.innerHTML = `
+            <p class="text-center text-xs text-slate-400 py-8">Chưa có thuật ngữ nào. Thêm ở ô phía trên để ghi nhớ nhanh.</p>
+          `;
+          return;
+        }
+        el.glossaryList.innerHTML = state.glossary.map(item => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50" data-gid="${escapeHtml(item.id)}">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-blue-700 dark:text-blue-400 truncate">${escapeHtml(item.en)}</div>
+              <div class="text-xs text-slate-600 dark:text-slate-300 truncate">${escapeHtml(item.vi)}</div>
+            </div>
+            <button type="button" class="btn-glossary-del p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 shrink-0" title="Xóa thuật ngữ">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // ---------- True Real-Time Throttle Streaming Pipeline ("Nghe tới đâu dịch tới đó") ----------
+      let lastStreamTranslateAt = 0;
+      let streamTrailingPending = '';
+      let streamThrottleTimer = null;
+      let activeFinalSource = '';
+      let activeFinalTarget = '';
+      let lastSpokenInterimChunk = '';
+      const STREAM_INTERVAL_MS = 320;
+
+      function setStageText(finalSrc, interimSrc, finalDst, interimDst) {
+        if (finalSrc !== undefined) el.liveSourceFinal.textContent = finalSrc;
+        if (interimSrc !== undefined) el.liveSourceInterim.textContent = interimSrc ? (finalSrc ? ' ' : '') + interimSrc : '';
+        if (finalDst !== undefined) {
+          el.liveTargetFinal.textContent = finalDst;
+          const isWarn = typeof finalDst === 'string' && finalDst.startsWith('⚠️');
+          el.liveTargetText.style.fontSize = isWarn ? '16px' : `${state.fontSizeTarget}px`;
+          el.liveTargetText.classList.toggle('text-amber-300', !isWarn);
+          el.liveTargetText.classList.toggle('text-amber-200', isWarn);
+          el.liveTargetText.classList.toggle('font-bold', !isWarn);
+          el.liveTargetText.classList.toggle('font-medium', isWarn);
+        }
+        if (interimDst !== undefined) el.liveTargetInterim.textContent = interimDst ? (finalDst ? ' ' : '') + interimDst : '';
+      }
+
+      async function executeStreamTranslate(text) {
+        const clean = (text || '').trim();
+        if (!clean) return;
+        lastStreamTranslateAt = Date.now();
+        const seq = ++state.translationSeq;
+        const pair = getLangPair();
+        el.translatingIndicator.classList.remove('hidden');
+
+        const translated = await translateText(clean, pair.sl, pair.tl);
+        if (seq === state.translationSeq && translated) {
+          state.currentTargetText = (activeFinalTarget ? activeFinalTarget + ' ' : '') + translated;
+          setStageText(undefined, undefined, activeFinalTarget, translated);
+          el.translatingIndicator.classList.add('hidden');
+        }
+      }
+
+      function handleInterimPreview(text) {
+        const clean = (text || '').trim();
+        if (!clean) return;
+        state.currentSourceText = (activeFinalSource ? activeFinalSource + ' ' : '') + clean;
+        setStageText(activeFinalSource, clean, undefined, undefined);
+        el.interimIndicator.classList.remove('hidden');
+
+        const now = Date.now();
+        const elapsed = now - lastStreamTranslateAt;
+        // Translate immediately if enough time elapsed (no debounce starvation!)
+        if (elapsed >= STREAM_INTERVAL_MS) {
+          clearTimeout(streamThrottleTimer);
+          streamThrottleTimer = null;
+          streamTrailingPending = '';
+          executeStreamTranslate(clean);
+        } else {
+          // Otherwise schedule exactly one trailing update so it never stalls while speaking
+          streamTrailingPending = clean;
+          if (!streamThrottleTimer) {
+            streamThrottleTimer = setTimeout(() => {
+              streamThrottleTimer = null;
+              if (streamTrailingPending) {
+                const nextText = streamTrailingPending;
+                streamTrailingPending = '';
+                executeStreamTranslate(nextText);
+              }
+            }, STREAM_INTERVAL_MS - elapsed);
+          }
+        }
+      }
+
+      async function commitUtterance(text, speakerOverride) {
+        const clean = (text || '').trim();
+        if (!clean) return;
+
+        clearTimeout(streamThrottleTimer);
+        streamThrottleTimer = null;
+        streamTrailingPending = '';
+        const seq = ++state.translationSeq;
+        const pair = getLangPair();
+        const speaker = speakerOverride || (state.direction === 'en-vi' ? 'Khách hàng' : 'Tôi');
+
+        activeFinalSource = clean;
+        state.currentSourceText = clean;
+        setStageText(clean, '', undefined, undefined);
+        el.interimIndicator.classList.add('hidden');
+        el.translatingIndicator.classList.remove('hidden');
+
+        const translated = await translateText(clean, pair.sl, pair.tl);
+        if (seq === state.translationSeq) {
+          activeFinalTarget = translated;
+          state.currentTargetText = translated;
+          setStageText(clean, '', translated, '');
+          el.translatingIndicator.classList.add('hidden');
+        }
+
+        const entry = {
+          id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          time: nowTimeStr(),
+          speaker,
+          direction: state.direction,
+          source: clean,
+          target: translated
+        };
+        state.entries.push(entry);
+        writeStorage(STORAGE_KEY_TRANSCRIPT, state.entries);
+        renderTranscript();
+
+        if (state.autoSpeak && translated !== lastSpokenInterimChunk) {
+          lastSpokenInterimChunk = translated;
+          speakText(translated, pair.ttsLang);
+        }
+      }
+
+      // ---------- Speech Recognition Setup ----------
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let shouldRestart = false;
+
+      if (!SpeechRecognition) {
+        el.banner.classList.remove('hidden');
+        el.banner.classList.add('flex');
+      }
+
+      function createRecognition() {
+        if (!SpeechRecognition) return null;
+        const rec = new SpeechRecognition();
+        const pair = getLangPair();
+        rec.lang = pair.recognitionLang;
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+
+        rec.onstart = () => {
+          state.isListening = true;
+          startTimer();
+          updateStatusUI();
+        };
+
+        rec.onresult = (event) => {
+          let interim = '';
+          let finalChunk = '';
+
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalChunk += transcript + ' ';
+            } else {
+              interim += transcript;
+            }
+          }
+
+          if (finalChunk.trim()) {
+            commitUtterance(finalChunk.trim());
+          }
+          if (interim.trim()) {
+            // Reset locked display line softly when a brand new utterance starts after previous finalized sentence
+            if (activeFinalSource && finalChunk.trim() === '') {
+              activeFinalSource = '';
+              activeFinalTarget = '';
+            }
+            handleInterimPreview(interim.trim());
+          }
+        };
+
+        rec.onerror = (event) => {
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            shouldRestart = false;
+            state.isListening = false;
+            stopTimerIfIdle();
+            updateStatusUI();
+            el.banner.classList.remove('hidden');
+            el.banner.classList.add('flex');
+            el.bannerMessage.innerHTML = 'Chưa được cấp quyền sử dụng micro. Hãy cho phép micro trong trình duyệt, hoặc dùng <strong>Giả lập cuộc họp</strong> / ô nhập thủ công bên dưới.';
+          } else if (event.error === 'no-speech') {
+            // Normal silence pause, ignore
+          } else {
+            showToast(`Lưu ý micro: ${event.error}`);
+          }
+        };
+
+        rec.onend = () => {
+          if (shouldRestart) {
+            try {
+              rec.lang = getLangPair().recognitionLang;
+              rec.start();
+            } catch (e) {
+              // Ignore rapid restart error
+            }
+          } else {
+            state.isListening = false;
+            el.interimIndicator.classList.add('hidden');
+            stopTimerIfIdle();
+            updateStatusUI();
+          }
+        };
+
+        return rec;
+      }
+
+      function startListening() {
+        unlockAudio();
+        if (!SpeechRecognition) {
+          showToast('Trình duyệt không hỗ trợ micro. Hãy thử Giả lập cuộc họp!');
+          return;
+        }
+        stopDemo();
+        shouldRestart = true;
+        recognition = createRecognition();
+        try {
+          recognition.start();
+        } catch (err) {
+          showToast('Không thể khởi động micro. Kiểm tra quyền trình duyệt.');
+          shouldRestart = false;
+        }
+      }
+
+      function stopListening() {
+        shouldRestart = false;
+        state.isListening = false;
+        if (recognition) {
+          try {
+            recognition.stop();
+          } catch (e) {
+            // Ignore
+          }
+          recognition = null;
+        }
+        el.interimIndicator.classList.add('hidden');
+        stopTimerIfIdle();
+        updateStatusUI();
+      }
+
+      // ---------- Demo Simulation ----------
+      function stopDemo() {
+        if (state.demoInterval) {
+          clearInterval(state.demoInterval);
+          state.demoInterval = null;
+        }
+        state.isDemoRunning = false;
+        el.interimIndicator.classList.add('hidden');
+        stopTimerIfIdle();
+        updateStatusUI();
+      }
+
+      function startDemo() {
+        unlockAudio();
+        if (state.isListening) stopListening();
+        if (state.isDemoRunning) {
+          stopDemo();
+          return;
+        }
+        state.direction = 'en-vi';
+        state.isDemoRunning = true;
+        startTimer();
+        updateStatusUI();
+
+        let sentenceIdx = 0;
+        let wordIdx = 0;
+        let words = demoScript[0].text.split(' ');
+        let pauseTicks = 0;
+
+        state.demoInterval = setInterval(() => {
+          if (!state.isDemoRunning) return;
+          if (pauseTicks > 0) {
+            pauseTicks -= 1;
+            return;
+          }
+
+          if (wordIdx < words.length) {
+            wordIdx += 1;
+            const partial = words.slice(0, wordIdx).join(' ');
+            if (wordIdx < words.length) {
+              if (wordIdx === 1) {
+                activeFinalSource = '';
+                activeFinalTarget = '';
+              }
+              handleInterimPreview(partial);
+            } else {
+              commitUtterance(demoScript[sentenceIdx].text, demoScript[sentenceIdx].speaker);
+              pauseTicks = 14; // Give voice playback comfortable breathing room
+              sentenceIdx += 1;
+              if (sentenceIdx >= demoScript.length) {
+                sentenceIdx = 0;
+                stopDemo();
+                showToast('Đã hoàn tất đoạn giả lập cuộc họp');
+                return;
+              }
+              words = demoScript[sentenceIdx].text.split(' ');
+              wordIdx = 0;
+            }
+          }
+        }, 280);
+      }
+
+      // ---------- Export Functions ----------
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportTxt() {
+        if (state.entries.length === 0) {
+          showToast('Chưa có nội dung cuộc họp để xuất');
+          return;
+        }
+        const dateStr = new Date().toISOString().slice(0, 10);
+        const header = `BIÊN BẢN PHIÊN DỊCH CUỘC HỌP (${dateStr})\n==================================================\n\n`;
+        const body = state.entries.map(e =>
+          `[${e.time}] ${e.speaker} (${e.direction.toUpperCase()}):\n  Gốc:  ${e.source}\n  Dịch: ${e.target}\n`
+        ).join('\n');
+        downloadFile(header + body, `bien-ban-hop-${dateStr}.txt`, 'text/plain;charset=utf-8');
+        showToast('Đã tải file biên bản (.txt)');
+      }
+
+      function exportCsv() {
+        if (state.entries.length === 0) {
+          showToast('Chưa có nội dung cuộc họp để xuất');
+          return;
+        }
+        const dateStr = new Date().toISOString().slice(0, 10);
+        const escCsv = (s) => `"${String(s).replace(/"/g, '""')}"`;
+        const rows = [
+          ['Thời gian', 'Người nói', 'Chiều dịch', 'Nội dung gốc', 'Bản dịch'].map(escCsv).join(','),
+          ...state.entries.map(e => [e.time, e.speaker, e.direction.toUpperCase(), e.source, e.target].map(escCsv).join(','))
+        ];
+        // Add UTF-8 BOM for proper Vietnamese display in Excel
+        downloadFile('\uFEFF' + rows.join('\n'), `bien-ban-hop-${dateStr}.csv`, 'text/csv;charset=utf-8');
+        showToast('Đã tải file bảng (.csv)');
+      }
+
+      // ---------- Event Listeners ----------
+      el.btnToggleMic.addEventListener('click', () => {
+        if (state.isListening) stopListening();
+        else startListening();
+      });
+
+      el.btnDemo.addEventListener('click', startDemo);
+
+      el.btnDirection.addEventListener('click', () => {
+        state.direction = state.direction === 'en-vi' ? 'vi-en' : 'en-vi';
+        el.speakerSelect.value = state.direction === 'en-vi' ? 'Khách hàng' : 'Tôi';
+        populateVoices();
+        updateStatusUI();
+        if (state.isListening) {
+          stopListening();
+          startListening();
+        }
+        showToast(state.direction === 'en-vi' ? 'Đã chuyển sang nghe Tiếng Anh → Tiếng Việt' : 'Đã chuyển sang nghe Tiếng Việt → Tiếng Anh');
+      });
+
+      el.accentSelect.addEventListener('change', (e) => {
+        state.accent = e.target.value;
+        if (state.isListening && state.direction === 'en-vi') {
+          stopListening();
+          startListening();
+        }
+        showToast(`Đã chọn giọng: ${e.target.options[e.target.selectedIndex].text}`);
+      });
+
+      el.btnFontDec.addEventListener('click', () => {
+        state.fontSizeTarget = Math.max(18, state.fontSizeTarget - 3);
+        updateStatusUI();
+      });
+      el.btnFontInc.addEventListener('click', () => {
+        state.fontSizeTarget = Math.min(54, state.fontSizeTarget + 3);
+        updateStatusUI();
+      });
+
+      el.btnPolishToggle.addEventListener('click', () => {
+        state.polishMode = !state.polishMode;
+        updateStatusUI();
+        showToast(state.polishMode ? 'Đã bật văn phong tiếng Việt chuẩn công sở' : 'Đã chuyển sang dịch sát nghĩa gốc');
+      });
+
+      el.btnTtsToggle.addEventListener('click', () => {
+        unlockAudio();
+        state.autoSpeak = !state.autoSpeak;
+        if (!state.autoSpeak && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+        updateStatusUI();
+        showToast(state.autoSpeak ? 'Đã bật tự động đọc voice bản dịch' : 'Đã tắt đọc voice');
+      });
+
+      el.voiceSelect.addEventListener('change', (e) => {
+        state.selectedVoiceURI = e.target.value;
+        showToast('Đã đổi giọng đọc');
+      });
+
+      el.voiceRate.addEventListener('change', (e) => {
+        state.voiceRate = parseFloat(e.target.value) || 1.15;
+        showToast(`Tốc độ đọc: ${state.voiceRate}x`);
+      });
+
+      el.btnTestVoice.addEventListener('click', () => {
+        unlockAudio();
+        const pair = getLangPair();
+        const sample = pair.tl === 'vi'
+          ? (state.currentTargetText && !state.currentTargetText.startsWith('Bản dịch tiếng Việt') ? state.currentTargetText : 'Xin chào, đây là giọng đọc phiên dịch tiếng Việt trực tiếp.')
+          : (state.currentTargetText && !state.currentTargetText.startsWith('Bản dịch tiếng Việt') ? state.currentTargetText : 'Hello, this is the live English voice interpretation.');
+        speakText(sample, pair.ttsLang, true);
+        showToast('Đang phát giọng đọc thử...');
+      });
+
+      el.btnPresent.addEventListener('click', () => {
+        el.appRoot.classList.add('presentation-mode');
+        showToast('Nhấn ESC hoặc nút Thoát trình chiếu để quay lại');
+      });
+      el.presentationExitBtn.addEventListener('click', () => {
+        el.appRoot.classList.remove('presentation-mode');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && el.appRoot.classList.contains('presentation-mode')) {
+          el.appRoot.classList.remove('presentation-mode');
+        }
+      });
+
+      // Theme init & toggle
+      const savedTheme = readStorage(STORAGE_KEY_THEME, 'light');
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+        el.themeIcon.setAttribute('data-lucide', 'sun');
+      }
+      el.btnTheme.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        writeStorage(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+        el.themeIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        if (window.lucide) lucide.createIcons();
+      });
+
+      el.btnCopyLive.addEventListener('click', () => {
+        const combined = state.currentSourceText
+          ? `${state.currentSourceText}\n→ ${state.currentTargetText}`
+          : '';
+        copyToClipboard(combined, 'Đã sao chép câu hiện tại');
+      });
+
+      el.manualForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        unlockAudio();
+        const text = el.manualInput.value.trim();
+        if (!text) return;
+        const speaker = el.speakerSelect.value;
+        el.manualInput.value = '';
+        await commitUtterance(text, speaker);
+      });
+
+      // Tabs
+      function switchTab(tab) {
+        state.activeTab = tab;
+        const isTr = tab === 'transcript';
+        el.panelTranscript.classList.toggle('hidden', !isTr);
+        el.panelTranscript.classList.toggle('flex', isTr);
+        el.panelGlossary.classList.toggle('hidden', isTr);
+        el.panelGlossary.classList.toggle('flex', !isTr);
+
+        el.tabTranscript.className = isTr
+          ? 'px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 transition'
+          : 'px-3 py-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition';
+        el.tabGlossary.className = !isTr
+          ? 'px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-600 dark:text-blue-400 transition'
+          : 'px-3 py-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition';
+      }
+      el.tabTranscript.addEventListener('click', () => switchTab('transcript'));
+      el.tabGlossary.addEventListener('click', () => switchTab('glossary'));
+
+      // Search
+      el.searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderTranscript();
+      });
+
+      // Transcript delegated actions
+      el.transcriptList.addEventListener('click', async (e) => {
+        const card = e.target.closest('[data-id]');
+        if (!card) return;
+        const id = card.getAttribute('data-id');
+        const idx = state.entries.findIndex(x => x.id === id);
+        if (idx === -1) return;
+        const item = state.entries[idx];
+
+        if (e.target.closest('.btn-entry-copy')) {
+          copyToClipboard(`[${item.time}] ${item.speaker}:\n${item.source}\n→ ${item.target}`, 'Đã sao chép dòng');
+        } else if (e.target.closest('.btn-entry-speak')) {
+          speakText(item.target, item.direction === 'en-vi' ? 'vi-VN' : 'en-US');
+        } else if (e.target.closest('.btn-entry-del')) {
+          state.entries.splice(idx, 1);
+          writeStorage(STORAGE_KEY_TRANSCRIPT, state.entries);
+          renderTranscript();
+          showToast('Đã xóa dòng');
+        } else if (e.target.closest('.btn-entry-edit')) {
+          state.editingId = id;
+          renderTranscript();
+        } else if (e.target.closest('.btn-cancel-edit')) {
+          state.editingId = null;
+          renderTranscript();
+        } else if (e.target.closest('.btn-save-edit')) {
+          const input = card.querySelector('.edit-source-input');
+          const newText = input ? input.value.trim() : '';
+          if (!newText) return;
+          const sl = item.direction === 'en-vi' ? 'en' : 'vi';
+          const tl = item.direction === 'en-vi' ? 'vi' : 'en';
+          item.source = newText;
+          item.target = await translateText(newText, sl, tl);
+          state.editingId = null;
+          writeStorage(STORAGE_KEY_TRANSCRIPT, state.entries);
+          renderTranscript();
+          showToast('Đã cập nhật & dịch lại');
+        }
+      });
+
+      // Glossary form & delete
+      el.glossaryForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const en = el.glossaryEn.value.trim();
+        const vi = el.glossaryVi.value.trim();
+        if (!en || !vi) {
+          showToast('Vui lòng nhập đủ tiếng Anh và tiếng Việt');
+          return;
+        }
+        state.glossary.unshift({ id: `g_${Date.now()}`, en, vi });
+        writeStorage(STORAGE_KEY_GLOSSARY, state.glossary);
+        el.glossaryEn.value = '';
+        el.glossaryVi.value = '';
+        renderGlossary();
+        showToast('Đã lưu thuật ngữ');
+      });
+
+      el.glossaryList.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('.btn-glossary-del');
+        if (!delBtn) return;
+        const row = delBtn.closest('[data-gid]');
+        if (!row) return;
+        const gid = row.getAttribute('data-gid');
+        state.glossary = state.glossary.filter(x => x.id !== gid);
+        writeStorage(STORAGE_KEY_GLOSSARY, state.glossary);
+        renderGlossary();
+        showToast('Đã xóa thuật ngữ');
+      });
+
+      // Exports & Clear
+      el.btnExportTxt.addEventListener('click', exportTxt);
+      el.btnExportCsv.addEventListener('click', exportCsv);
+      el.btnCopyAll.addEventListener('click', () => {
+        if (state.entries.length === 0) {
+          showToast('Chưa có biên bản để sao chép');
+          return;
+        }
+        const text = state.entries.map(e => `[${e.time}] ${e.speaker}\n${e.source}\n→ ${e.target}`).join('\n\n');
+        copyToClipboard(text, 'Đã sao chép toàn bộ biên bản');
+      });
+
+      el.btnClearAll.addEventListener('click', () => {
+        if (state.entries.length === 0) {
+          showToast('Lịch sử đang trống');
+          return;
+        }
+        el.confirmModal.classList.remove('hidden');
+        el.confirmModal.classList.add('flex');
+      });
+      el.modalCancel.addEventListener('click', () => {
+        el.confirmModal.classList.add('hidden');
+        el.confirmModal.classList.remove('flex');
+      });
+      el.modalConfirm.addEventListener('click', () => {
+        state.entries = [];
+        writeStorage(STORAGE_KEY_TRANSCRIPT, state.entries);
+        state.currentSourceText = '';
+        state.currentTargetText = '';
+        activeFinalSource = '';
+        activeFinalTarget = '';
+        lastSpokenInterimChunk = '';
+        setStageText('Nhấn “Bắt đầu nghe” để ứng dụng ghi lại lời nói của khách hàng và tự động dịch sang tiếng Việt.', '', 'Bản dịch tiếng Việt sẽ xuất hiện rõ nét ngay tại đây.', '');
+        el.confirmModal.classList.add('hidden');
+        el.confirmModal.classList.remove('flex');
+        renderTranscript();
+        showToast('Đã xóa toàn bộ lịch sử');
+      });
+
+      // ---------- Initial Render ----------
+      updateStatusUI();
+      renderTranscript();
+      renderGlossary();
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
