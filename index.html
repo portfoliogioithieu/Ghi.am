@@ -109,6 +109,18 @@
       </div>
 
       <div class="flex items-center flex-wrap gap-2">
+        <!-- New Meeting Button -->
+        <button id="btn-new-meeting" type="button" title="Bắt đầu một cuộc họp mới" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+          <span>Cuộc họp mới</span>
+        </button>
+
+        <!-- Fullscreen Vietnamese Button -->
+        <button id="btn-vi-fullscreen" type="button" title="Hiển thị riêng phụ đề tiếng Việt toàn màn hình" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-amber-500 hover:bg-slate-800 dark:hover:bg-amber-400 text-amber-300 dark:text-slate-950 text-xs font-semibold shadow-sm transition">
+          <i data-lucide="maximize" class="w-3.5 h-3.5"></i>
+          <span>Full tiếng Việt</span>
+        </button>
+
         <!-- Timer -->
         <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-mono font-medium text-slate-700 dark:text-slate-200">
           <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-500"></i>
@@ -197,6 +209,10 @@
               <span id="latency-badge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-900/50 text-emerald-300 border border-emerald-700/60">
                 0ms
               </span>
+              <button id="btn-ai-listen-toggle" type="button" title="Gửi thẳng âm thanh từ micro cho Gemini AI nghe và dịch (chính xác hơn bộ nhận giọng trình duyệt)" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md bg-slate-800 text-purple-300 hover:bg-slate-700 border border-slate-700 transition">
+                <i data-lucide="audio-waveform" class="w-3.5 h-3.5"></i>
+                <span id="ai-listen-label">AI Nghe trực tiếp: Tắt</span>
+              </button>
               <button id="btn-toggle-source" type="button" title="Ẩn hoặc hiện phần chữ tiếng Anh" class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">
                 <i id="source-eye-icon" data-lucide="eye-off" class="w-3.5 h-3.5"></i>
                 <span id="source-eye-label">Ẩn tiếng Anh</span>
@@ -247,6 +263,16 @@
             <p id="live-target-text" class="text-amber-300 font-semibold leading-relaxed break-words min-h-[2.75rem]" style="font-size: 19px;">
               <span id="live-target-final">Bản dịch tiếng Việt sẽ xuất hiện rõ nét ngay tại đây.</span><span id="live-target-interim" class="text-amber-200/75 font-normal"></span>
             </p>
+            <!-- AI 2-Way English Reply Suggestions -->
+            <div id="reply-suggestions-bar" class="hidden flex-col gap-1.5 mt-2 pt-2.5 border-t border-slate-800/80">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-sky-400 inline-flex items-center gap-1">
+                  <i data-lucide="message-square-reply" class="w-3.5 h-3.5"></i>
+                  Gợi ý trả lời tiếng Anh (bấm để đọc &amp; sao chép)
+                </span>
+              </div>
+              <div id="reply-chips-wrap" class="flex flex-wrap gap-1.5"></div>
+            </div>
           </div>
 
           <!-- Main Stage Action Controls -->
@@ -281,6 +307,10 @@
               <button id="btn-test-voice" type="button" title="Nghe thử giọng đọc" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 text-xs font-medium transition">
                 <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
                 Thử giọng
+              </button>
+              <button id="btn-star-live" type="button" title="Đánh dấu Điểm chốt quan trọng cho câu vừa dịch" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-medium transition">
+                <i data-lucide="star" class="w-3.5 h-3.5"></i>
+                Điểm chốt
               </button>
               <button id="btn-copy-live" type="button" title="Sao chép câu hiện tại" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition">
                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
@@ -404,8 +434,19 @@
 
         <!-- Saved Meetings Archive Panel -->
         <div id="panel-archive" class="hidden flex-col flex-1 min-h-0">
-          <div class="p-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div class="p-3 border-b border-slate-100 dark:border-slate-800 flex flex-col gap-2">
             <p class="text-[11px] text-slate-500 dark:text-slate-400">Lưu file ghi âm + văn bản Anh/Việt + biên bản ngay trên trình duyệt để xem lại sau.</p>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-archive-export-json" type="button" class="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-semibold transition">
+                <i data-lucide="upload" class="w-3 h-3"></i>
+                Sao lưu (.json)
+              </button>
+              <button id="btn-archive-import-json" type="button" class="flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-semibold transition">
+                <i data-lucide="download" class="w-3 h-3"></i>
+                Nhập (.json)
+              </button>
+              <input id="archive-import-file" type="file" accept=".json,application/json" class="hidden" />
+            </div>
           </div>
           <div id="archive-list" class="flex-1 overflow-y-auto custom-scroll p-3 flex flex-col gap-2.5">
             <!-- Rendered by JS -->
@@ -497,6 +538,64 @@
     </div>
   </div>
 
+  <!-- Fullscreen Vietnamese-Only Overlay (Mobile & Desktop friendly) -->
+  <div id="vi-fullscreen-overlay" class="hidden fixed inset-0 z-50 bg-slate-950 text-white flex-col">
+    <!-- Top Floating Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 border-b border-slate-800/90 bg-slate-900/90 backdrop-blur">
+      <div class="flex items-center gap-2.5">
+        <span id="fs-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+        <span class="text-xs sm:text-sm font-bold tracking-wide text-blue-400 uppercase">Phụ đề Tiếng Việt</span>
+        <span id="fs-listening-hint" class="hidden text-xs text-emerald-400 animate-pulse">● đang nghe hết câu...</span>
+      </div>
+      <div class="flex items-center flex-wrap gap-2">
+        <button id="fs-btn-mic" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
+          <i id="fs-mic-icon" data-lucide="mic" class="w-3.5 h-3.5"></i>
+          <span id="fs-mic-label">Bắt đầu nghe</span>
+        </button>
+        <div class="inline-flex items-center rounded-lg border border-slate-700 overflow-hidden bg-slate-800">
+          <button id="fs-font-dec" type="button" class="px-2.5 py-1.5 text-xs font-bold hover:bg-slate-700 transition">A−</button>
+          <span class="h-4 w-px bg-slate-700"></span>
+          <button id="fs-font-inc" type="button" class="px-2.5 py-1.5 text-xs font-bold hover:bg-slate-700 transition">A+</button>
+        </div>
+        <button id="fs-btn-tts" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium transition">
+          <i data-lucide="volume-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span id="fs-tts-label">Voice: Bật</span>
+        </button>
+        <button id="fs-btn-exit" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition">
+          <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i>
+          Thoát
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable Vietnamese Sentences Feed -->
+    <div id="fs-vi-feed" class="flex-1 overflow-y-auto custom-scroll px-5 sm:px-12 py-6 flex flex-col justify-end gap-4 max-w-5xl w-full mx-auto">
+      <!-- Rendered dynamically -->
+    </div>
+  </div>
+
+  <!-- New Meeting Confirmation Modal -->
+  <div id="new-meeting-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-xl flex flex-col gap-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+          <i data-lucide="plus-circle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-sm font-bold">Bắt đầu cuộc họp mới?</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Cuộc họp hiện tại đang có nội dung. Bạn muốn lưu lại vào mục <strong>Đã lưu</strong> trước khi tạo phiên mới không?</p>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button id="nm-save-and-new" type="button" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Lưu cuộc họp cũ &amp; Bắt đầu mới</button>
+        <div class="flex items-center justify-end gap-2">
+          <button id="nm-cancel" type="button" class="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">Hủy</button>
+          <button id="nm-discard-and-new" type="button" class="px-3.5 py-2 rounded-lg bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-white text-xs font-semibold transition">Bỏ qua &amp; Tạo mới</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-all duration-200">
     Đã sao chép
@@ -513,6 +612,7 @@
       const STORAGE_KEY_HIDE_SOURCE = 'meeting_interp_hide_source_v1';
       const STORAGE_KEY_AI_KEY = 'meeting_interp_gemini_key_v1';
       const STORAGE_KEY_AI_MODEL = 'meeting_interp_gemini_model_v1';
+      const STORAGE_KEY_AI_LISTEN = 'meeting_interp_ai_direct_listen_v1';
 
       function readStorage(key, fallback) {
         try {
@@ -559,6 +659,7 @@
         savedMeetings: [],
         geminiKey: readStorage(STORAGE_KEY_AI_KEY, ''),
         geminiModel: readStorage(STORAGE_KEY_AI_MODEL, 'gemini-2.5-flash'),
+        aiDirectListen: readStorage(STORAGE_KEY_AI_LISTEN, false),
         activeTab: 'transcript',
         searchQuery: '',
         entries: readStorage(STORAGE_KEY_TRANSCRIPT, []),
@@ -663,6 +764,24 @@
         accentSelect: document.getElementById('accent-select'),
         btnFontDec: document.getElementById('btn-font-dec'),
         btnFontInc: document.getElementById('btn-font-inc'),
+        btnNewMeeting: document.getElementById('btn-new-meeting'),
+        btnViFullscreen: document.getElementById('btn-vi-fullscreen'),
+        viFullscreenOverlay: document.getElementById('vi-fullscreen-overlay'),
+        fsStatusDot: document.getElementById('fs-status-dot'),
+        fsListeningHint: document.getElementById('fs-listening-hint'),
+        fsBtnMic: document.getElementById('fs-btn-mic'),
+        fsMicIcon: document.getElementById('fs-mic-icon'),
+        fsMicLabel: document.getElementById('fs-mic-label'),
+        fsFontDec: document.getElementById('fs-font-dec'),
+        fsFontInc: document.getElementById('fs-font-inc'),
+        fsBtnTts: document.getElementById('fs-btn-tts'),
+        fsTtsLabel: document.getElementById('fs-tts-label'),
+        fsBtnExit: document.getElementById('fs-btn-exit'),
+        fsViFeed: document.getElementById('fs-vi-feed'),
+        newMeetingModal: document.getElementById('new-meeting-modal'),
+        nmSaveAndNew: document.getElementById('nm-save-and-new'),
+        nmDiscardAndNew: document.getElementById('nm-discard-and-new'),
+        nmCancel: document.getElementById('nm-cancel'),
         btnAiSettings: document.getElementById('btn-ai-settings'),
         aiKeyDot: document.getElementById('ai-key-dot'),
         aiModal: document.getElementById('ai-modal'),
@@ -684,6 +803,14 @@
         voiceSelect: document.getElementById('voice-select'),
         voiceRate: document.getElementById('voice-rate'),
         btnTestVoice: document.getElementById('btn-test-voice'),
+        btnAiListenToggle: document.getElementById('btn-ai-listen-toggle'),
+        aiListenLabel: document.getElementById('ai-listen-label'),
+        replySuggestionsBar: document.getElementById('reply-suggestions-bar'),
+        replyChipsWrap: document.getElementById('reply-chips-wrap'),
+        btnStarLive: document.getElementById('btn-star-live'),
+        btnArchiveExportJson: document.getElementById('btn-archive-export-json'),
+        btnArchiveImportJson: document.getElementById('btn-archive-import-json'),
+        archiveImportFile: document.getElementById('archive-import-file'),
         btnToggleSource: document.getElementById('btn-toggle-source'),
         sourceEyeIcon: document.getElementById('source-eye-icon'),
         sourceEyeLabel: document.getElementById('source-eye-label'),
@@ -863,9 +990,110 @@
         const prefix = (langCode || 'vi').toLowerCase().slice(0, 2);
         const candidates = availableVoices.filter(v => (v.lang || '').toLowerCase().startsWith(prefix));
         if (candidates.length === 0) return null;
-        // Prefer Google / Microsoft / natural voices for Vietnamese clarity
-        const preferred = candidates.find(v => /google|natural|hoaimy|namminh|an/i.test(v.name));
+        // Prefer smooth natural voices on iPhone (Linh/Siri), Edge (HoaiMy/NamMinh), Chrome (Google)
+        const preferred = candidates.find(v => /linh|siri|hoaimy|namminh|google|natural|enhanced|premium/i.test(v.name));
         return preferred || candidates[0];
+      }
+
+      // Smooth FIFO Voice Queue so consecutive translated sentences play naturally without cutting off
+      const voiceQueue = [];
+      let isVoicePlaying = false;
+      let echoMuteUntil = 0;
+      let voiceKeepAliveTimer = null;
+
+      function isEchoGuarded() {
+        return isVoicePlaying || Date.now() < echoMuteUntil;
+      }
+
+      // ---------- Screen Wake Lock (Keep iPhone/Mobile screen awake during meetings) ----------
+      let screenWakeLock = null;
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator) || screenWakeLock) return;
+        try {
+          screenWakeLock = await navigator.wakeLock.request('screen');
+          screenWakeLock.addEventListener('release', () => {
+            screenWakeLock = null;
+          });
+        } catch (e) {}
+      }
+      function releaseWakeLock() {
+        if (screenWakeLock) {
+          try { screenWakeLock.release(); } catch (e) {}
+          screenWakeLock = null;
+        }
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && (state.isListening || !el.viFullscreenOverlay.classList.contains('hidden'))) {
+          requestWakeLock();
+        }
+      });
+
+      function splitSpeechChunks(text) {
+        const clean = (text || '').trim();
+        if (clean.length <= 155) return [clean];
+        const parts = clean.split(/(?<=[.!?;:])\s+|(?<=,)\s+(?=.{40,})/);
+        const chunks = [];
+        let buf = '';
+        for (const p of parts) {
+          if ((buf + ' ' + p).trim().length > 165 && buf) {
+            chunks.push(buf.trim());
+            buf = p;
+          } else {
+            buf = (buf + ' ' + p).trim();
+          }
+        }
+        if (buf) chunks.push(buf.trim());
+        return chunks.length > 0 ? chunks : [clean];
+      }
+
+      function clearVoiceQueue() {
+        voiceQueue.length = 0;
+        isVoicePlaying = false;
+        clearInterval(voiceKeepAliveTimer);
+        voiceKeepAliveTimer = null;
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+      }
+
+      function pumpVoiceQueue() {
+        if (isVoicePlaying || voiceQueue.length === 0 || !('speechSynthesis' in window)) return;
+        const item = voiceQueue.shift();
+        isVoicePlaying = true;
+        echoMuteUntil = Date.now() + 15000;
+        try {
+          const utter = new SpeechSynthesisUtterance(item.text);
+          const voice = pickBestVoice(item.langCode);
+          if (voice) {
+            utter.voice = voice;
+            utter.lang = voice.lang;
+          } else {
+            utter.lang = item.langCode;
+          }
+          utter.rate = state.voiceRate || 1.05;
+          utter.pitch = 1.0;
+
+          // Keep-alive prevents Chrome/Safari from pausing long utterances
+          clearInterval(voiceKeepAliveTimer);
+          voiceKeepAliveTimer = setInterval(() => {
+            if (window.speechSynthesis && window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+              try { window.speechSynthesis.resume(); } catch (e) {}
+            }
+          }, 4000);
+
+          const finish = () => {
+            clearInterval(voiceKeepAliveTimer);
+            voiceKeepAliveTimer = null;
+            isVoicePlaying = false;
+            echoMuteUntil = Date.now() + 450;
+            setTimeout(pumpVoiceQueue, 60);
+          };
+          utter.onend = finish;
+          utter.onerror = finish;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          isVoicePlaying = false;
+        }
       }
 
       function speakText(text, langCode, force) {
@@ -873,24 +1101,15 @@
         if (text.startsWith('⚠️')) return;
         const cleaned = text.replace(/\[Chưa kết nối.*?\]|\(dịch nhanh ngoại tuyến\)/g, '').trim();
         if (!cleaned) return;
-        try {
-          if (window.speechSynthesis.speaking || window.speechSynthesis.pending || force) {
-            window.speechSynthesis.cancel();
-          }
-          const utter = new SpeechSynthesisUtterance(cleaned);
-          const voice = pickBestVoice(langCode);
-          if (voice) {
-            utter.voice = voice;
-            utter.lang = voice.lang;
-          } else {
-            utter.lang = langCode;
-          }
-          utter.rate = state.voiceRate || 1.15;
-          utter.pitch = 1.0;
-          window.speechSynthesis.speak(utter);
-        } catch (e) {
-          // Ignore speech synthesis errors
+        if (force) {
+          clearVoiceQueue();
+        } else if (voiceQueue.length > 4) {
+          // Keep voice near real-time by trimming only oldest stale backlog
+          voiceQueue.splice(0, voiceQueue.length - 2);
         }
+        const chunks = splitSpeechChunks(cleaned);
+        chunks.forEach(chunk => voiceQueue.push({ text: chunk, langCode }));
+        pumpVoiceQueue();
       }
 
       function getLangPair() {
@@ -1082,12 +1301,135 @@
         }
       }
 
+      // ---------- AI Direct Audio Engine (Gemini Multimodal Audio: Mic -> AI -> EN + VI + Replies) ----------
+      function blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const res = String(reader.result || '');
+            const idx = res.indexOf(',');
+            resolve(idx >= 0 ? res.slice(idx + 1) : res);
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      async function transcribeAndTranslateAudioWithGemini(audioBlob, mimeType) {
+        const apiKey = (state.geminiKey || '').trim();
+        if (!apiKey || !audioBlob || audioBlob.size < 1200) return null;
+
+        const base64Data = await blobToBase64(audioBlob);
+        const cleanMime = (mimeType || 'audio/webm').split(';')[0];
+        const pair = getLangPair();
+        const model = state.geminiModel || 'gemini-2.5-flash';
+        const recentContext = state.entries.slice(-3).map(e => `- ${e.speaker}: ${e.source} => ${e.target}`).join('\n');
+        const glossaryText = state.glossary.slice(0, 15).map(g => `${g.en} = ${g.vi}`).join('; ');
+
+        const instruction = [
+          'Bạn là phiên dịch viên cuộc họp chuyên nghiệp. Hãy nghe trực tiếp đoạn âm thanh đính kèm.',
+          pair.sl === 'en'
+            ? '1. Chép lại chính xác lời nói tiếng Anh (trường "source"). Nếu chỉ là tiếng ồn/im lặng không có lời nói rõ ràng, trả về {"empty": true}.'
+            : '1. Chép lại chính xác lời nói tiếng Việt (trường "source"). Nếu chỉ là tiếng ồn/im lặng, trả về {"empty": true}.',
+          pair.tl === 'vi'
+            ? '2. Dịch sang tiếng Việt công sở mượt mà, tự nhiên, đúng ngữ cảnh (trường "target").'
+            : '2. Dịch sang tiếng Anh kinh doanh tự nhiên, lịch sự (trường "target").',
+          pair.sl === 'en'
+            ? '3. Đề xuất 2 câu trả lời ngắn gọn, lịch sự bằng tiếng Anh để phản hồi ngay cho khách hàng (mảng "replies": [{"en": "...", "vi": "..."}]).'
+            : '3. Để mảng "replies": [].',
+          'Chỉ trả về JSON hợp lệ duy nhất, không markdown, không giải thích.',
+          glossaryText ? `Thuật ngữ chuyên ngành: ${glossaryText}` : '',
+          recentContext ? `Ngữ cảnh 3 câu vừa trao đổi:\n${recentContext}` : ''
+        ].filter(Boolean).join('\n');
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 12000);
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: instruction },
+                  { inlineData: { mimeType: cleanMime, data: base64Data } }
+                ]
+              }],
+              generationConfig: { temperature: 0.15, responseMimeType: 'application/json' }
+            })
+          });
+          clearTimeout(tid);
+          if (!res.ok) throw new Error(`Gemini Audio HTTP ${res.status}`);
+          const data = await res.json();
+          const rawText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+            ? data.candidates[0].content.parts.map(p => p.text || '').join('').trim()
+            : '';
+          if (!rawText) return null;
+          const cleanedJson = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+          const parsed = JSON.parse(cleanedJson);
+          if (parsed && parsed.empty) return { empty: true };
+          if (parsed && parsed.source && parsed.target) return parsed;
+          return null;
+        } catch (err) {
+          clearTimeout(tid);
+          return null;
+        }
+      }
+
+      // Smart Quick English Replies (from Gemini response OR built-in business templates)
+      function buildLocalReplySuggestions(enSource) {
+        const low = (enSource || '').toLowerCase();
+        if (!low || state.direction !== 'en-vi') return [];
+        if (/lead time|schedule|deadline|timeline|friday|week|month|delivery/.test(low)) {
+          return [
+            { en: 'Sure, we will confirm the exact delivery schedule and send it to you shortly.', vi: 'Vâng, chúng tôi sẽ xác nhận lịch giao hàng cụ thể và gửi anh/chị ngay.' },
+            { en: 'We can meet that timeline, let me double-check with our production team first.', vi: 'Chúng tôi có thể đáp ứng tiến độ đó, để tôi kiểm tra lại với đội sản xuất.' }
+          ];
+        }
+        if (/price|quotation|budget|cost|discount|purchase order|\bpo\b/.test(low)) {
+          return [
+            { en: 'Thank you for reviewing our quotation. We will send the updated breakdown today.', vi: 'Cảm ơn anh/chị đã xem báo giá. Chúng tôi sẽ gửi bảng chi tiết cập nhật hôm nay.' },
+            { en: 'We appreciate your order and are ready to proceed once we receive the PO.', vi: 'Cảm ơn đơn hàng của anh/chị, chúng tôi sẵn sàng triển khai ngay khi nhận PO.' }
+          ];
+        }
+        if (/good morning|good afternoon|hello|thank you|joining/.test(low)) {
+          return [
+            { en: 'Good morning! Thank you for having us today. We are ready to begin.', vi: 'Chào buổi sáng! Cảm ơn anh/chị đã sắp xếp buổi họp, chúng tôi đã sẵn sàng.' },
+            { en: 'Thank you very much. Please feel free to share your key requirements.', vi: 'Cảm ơn anh/chị rất nhiều. Xin mời anh/chị chia sẻ các yêu cầu chính.' }
+          ];
+        }
+        return [
+          { en: 'That is clear, thank you. Could you share a bit more detail on that point?', vi: 'Tôi đã nắm rõ, cảm ơn anh/chị. Anh/chị có thể chia sẻ thêm chi tiết điểm này không?' },
+          { en: 'Understood. We have noted this and will follow up with a clear proposal.', vi: 'Đã rõ ạ. Chúng tôi đã ghi nhận và sẽ gửi phương án cụ thể ngay sau buổi họp.' }
+        ];
+      }
+
+      function renderReplySuggestions(replies) {
+        if (!el.replySuggestionsBar || !el.replyChipsWrap) return;
+        if (!Array.isArray(replies) || replies.length === 0 || state.direction !== 'en-vi') {
+          el.replySuggestionsBar.classList.add('hidden');
+          el.replySuggestionsBar.classList.remove('flex');
+          return;
+        }
+        el.replySuggestionsBar.classList.remove('hidden');
+        el.replySuggestionsBar.classList.add('flex');
+        el.replyChipsWrap.innerHTML = replies.slice(0, 3).map(r => `
+          <button type="button" class="btn-reply-chip text-left px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-sky-900/50 border border-slate-700 hover:border-sky-500/60 transition flex flex-col gap-0.5 max-w-full" data-reply-en="${escapeHtml(r.en)}">
+            <span class="text-xs font-medium text-sky-200 leading-snug">${escapeHtml(r.en)}</span>
+            ${r.vi ? `<span class="text-[10px] text-slate-400 leading-snug">${escapeHtml(r.vi)}</span>` : ''}
+          </button>
+        `).join('');
+      }
+
       async function generateMinutesWithGemini(rawDraft) {
         const apiKey = (state.geminiKey || '').trim();
         if (!apiKey || state.entries.length === 0) return null;
 
         const model = state.geminiModel || 'gemini-2.5-flash';
-        const transcriptBlock = state.entries.map((e, i) => `${i + 1}. [${e.time}] ${e.speaker}\nEN: ${e.source}\nVI: ${e.target}`).join('\n');
+        const starredBlock = state.entries.filter(e => e.starred).map(e => `- [ĐIỂM CHỐT ★ ${e.time}] ${e.speaker}: ${e.target} (EN: ${e.source})`).join('\n');
+        const transcriptBlock = (starredBlock ? `CÁC ĐIỂM CHỐT ĐÃ ĐÁNH DẤU ★:\n${starredBlock}\n\n` : '') + state.entries.map((e, i) => `${i + 1}. [${e.time}] ${e.speaker}${e.starred ? ' ★' : ''}\nEN: ${e.source}\nVI: ${e.target}`).join('\n');
         const title = (el.minutesTitle.value || '').trim() || 'Cuộc họp với khách hàng';
         const attendees = (el.minutesAttendees.value || '').trim() || 'Khách hàng, Đại diện công ty';
 
@@ -1301,6 +1643,15 @@
         el.recBadge.classList.toggle('hidden', !state.isRecordingAudio);
         el.recBadge.classList.toggle('inline-flex', state.isRecordingAudio);
 
+        // AI Direct Listen toggle button UI
+        if (state.aiDirectListen) {
+          el.aiListenLabel.textContent = 'AI Nghe trực tiếp: Bật';
+          el.btnAiListenToggle.className = 'inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md bg-purple-600/30 text-purple-200 hover:bg-purple-600/40 border border-purple-400/70 transition';
+        } else {
+          el.aiListenLabel.textContent = 'AI Nghe trực tiếp: Tắt';
+          el.btnAiListenToggle.className = 'inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-md bg-slate-800 text-purple-300 hover:bg-slate-700 border border-slate-700 transition';
+        }
+
         // AI Key indicator dot
         if (state.geminiKey) {
           el.aiKeyDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
@@ -1365,6 +1716,20 @@
           el.btnTtsToggle.className = 'inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-md bg-slate-800 text-slate-400 hover:bg-slate-700 border border-slate-700 transition';
         }
 
+        // Sync Fullscreen Vietnamese overlay indicators
+        if (el.fsStatusDot) {
+          el.fsStatusDot.className = state.isListening
+            ? 'w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse'
+            : (state.isDemoRunning ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse' : 'w-2.5 h-2.5 rounded-full bg-slate-400');
+          el.fsMicLabel.textContent = state.isListening ? 'Tạm dừng nghe' : 'Bắt đầu nghe';
+          el.fsBtnMic.className = state.isListening
+            ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold transition'
+            : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition';
+          el.fsMicIcon.setAttribute('data-lucide', state.isListening ? 'mic-off' : 'mic');
+          el.fsTtsLabel.textContent = state.autoSpeak ? 'Voice: Bật' : 'Voice: Tắt';
+        }
+        renderFullscreenFeed();
+
         if (window.lucide) lucide.createIcons();
       }
 
@@ -1416,7 +1781,7 @@
           }
 
           return `
-            <article class="group p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50 hover:border-blue-300 dark:hover:border-blue-700 transition" data-id="${escapeHtml(item.id)}">
+            <article class="group p-3 rounded-xl border ${item.starred ? 'border-amber-400 dark:border-amber-500/80 bg-amber-50/60 dark:bg-amber-950/25' : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50'} hover:border-blue-300 dark:hover:border-blue-700 transition" data-id="${escapeHtml(item.id)}">
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${badgeClass}">${escapeHtml(item.speaker)}</span>
@@ -1424,6 +1789,9 @@
                   <span class="text-[10px] text-slate-400 uppercase">${escapeHtml(item.direction === 'en-vi' ? 'EN→VI' : 'VI→EN')}</span>${item.aiRefined ? '<span class="px-1 py-0.5 rounded bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 text-[9px] font-bold">AI</span>' : ''}
                 </div>
                 <div class="flex items-center gap-0.5 opacity-80 sm:opacity-0 group-hover:opacity-100 transition">
+                  <button type="button" class="btn-entry-star p-1 rounded hover:bg-amber-100 dark:hover:bg-amber-900/40 ${item.starred ? 'text-amber-500' : 'text-slate-400'}" title="Đánh dấu Điểm chốt">
+                    <i data-lucide="star" class="w-3.5 h-3.5 ${item.starred ? 'fill-amber-400' : ''}"></i>
+                  </button>
                   <button type="button" class="btn-entry-speak p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500" title="Đọc bản dịch">
                     <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
                   </button>
@@ -1470,15 +1838,14 @@
         if (window.lucide) lucide.createIcons();
       }
 
-      // ---------- True Real-Time Throttle Streaming Pipeline ("Nghe tới đâu dịch tới đó") ----------
-      let lastStreamTranslateAt = 0;
-      let streamTrailingPending = '';
+      // ---------- Clean Sentence-by-Sentence Pipeline (1 full EN sentence -> 1 polished VI sentence) ----------
       let streamThrottleTimer = null;
-      let streamInFlight = false;
+      let streamTrailingPending = '';
       let activeFinalSource = '';
       let activeFinalTarget = '';
       let lastSpokenInterimChunk = '';
-      const STREAM_INTERVAL_MS = 650;
+      let silenceCommitTimer = null;
+      let pendingInterimText = '';
 
       function setStageText(finalSrc, interimSrc, finalDst, interimDst) {
         if (finalSrc !== undefined) el.liveSourceFinal.textContent = finalSrc;
@@ -1486,96 +1853,99 @@
         if (finalDst !== undefined) {
           el.liveTargetFinal.textContent = finalDst;
           const isWarn = typeof finalDst === 'string' && finalDst.startsWith('⚠️');
-          el.liveTargetText.style.fontSize = isWarn ? '16px' : `${state.fontSizeTarget}px`;
+          el.liveTargetText.style.fontSize = isWarn ? '15px' : `${state.fontSizeTarget}px`;
           el.liveTargetText.classList.toggle('text-amber-300', !isWarn);
           el.liveTargetText.classList.toggle('text-amber-200', isWarn);
-          el.liveTargetText.classList.toggle('font-bold', !isWarn);
+          el.liveTargetText.classList.toggle('font-semibold', !isWarn);
           el.liveTargetText.classList.toggle('font-medium', isWarn);
         }
         if (interimDst !== undefined) el.liveTargetInterim.textContent = interimDst ? (finalDst ? ' ' : '') + interimDst : '';
       }
 
-      async function executeStreamTranslate(text) {
-        const clean = (text || '').trim();
-        if (!clean) return;
-        if (streamInFlight) {
-          streamTrailingPending = clean;
+      function renderFullscreenFeed() {
+        if (!el.fsViFeed) return;
+        const recent = state.entries.slice(-12);
+        if (recent.length === 0) {
+          el.fsViFeed.innerHTML = `
+            <div class="my-auto text-center text-slate-400 flex flex-col items-center gap-3">
+              <i data-lucide="languages" class="w-10 h-10 text-blue-400 opacity-75"></i>
+              <p style="font-size: ${Math.max(16, state.fontSizeTarget)}px;" class="font-medium text-slate-300">Sẵn sàng hiển thị bản dịch tiếng Việt toàn màn hình.</p>
+              <p class="text-xs text-slate-500">Khi khách hàng nói hết 1 câu tiếng Anh, 1 câu tiếng Việt hoàn chỉnh sẽ xuất hiện tại đây.</p>
+            </div>
+          `;
+          if (window.lucide) lucide.createIcons();
           return;
         }
-        streamInFlight = true;
-        lastStreamTranslateAt = Date.now();
-        const seq = ++state.translationSeq;
-        const pair = getLangPair();
-        el.translatingIndicator.classList.remove('hidden');
-
-        try {
-          const translated = await translateText(clean, pair.sl, pair.tl);
-          if (seq === state.translationSeq && translated) {
-            state.currentTargetText = (activeFinalTarget ? activeFinalTarget + ' ' : '') + translated;
-            setStageText(undefined, undefined, activeFinalTarget, translated);
-            el.translatingIndicator.classList.add('hidden');
-          }
-        } finally {
-          streamInFlight = false;
-          if (streamTrailingPending && streamTrailingPending !== clean) {
-            const nextText = streamTrailingPending;
-            streamTrailingPending = '';
-            setTimeout(() => executeStreamTranslate(nextText), 120);
-          }
-        }
+        el.fsViFeed.innerHTML = recent.map((item, idx) => {
+          const isLatest = idx === recent.length - 1;
+          const sizePx = isLatest ? Math.max(18, state.fontSizeTarget + 4) : Math.max(14, state.fontSizeTarget - 1);
+          const colorCls = isLatest
+            ? 'text-amber-300 font-semibold border-l-4 border-amber-400 pl-4 py-1 bg-slate-900/70 rounded-r-xl'
+            : 'text-slate-300/80 font-normal pl-4 border-l-2 border-slate-800';
+          return `
+            <div class="${colorCls} transition-all">
+              <div class="flex items-center gap-2 text-[11px] text-slate-500 mb-0.5">
+                <span>${escapeHtml(item.time)}</span>
+                <span>·</span>
+                <span>${escapeHtml(item.speaker)}</span>
+                ${item.aiRefined ? '<span class="px-1.5 py-0.2 rounded bg-purple-900/60 text-purple-300 text-[10px] font-bold">AI</span>' : ''}
+              </div>
+              <p style="font-size: ${sizePx}px;" class="leading-relaxed break-words">${escapeHtml(item.target)}</p>
+            </div>
+          `;
+        }).join('');
+        el.fsViFeed.scrollTop = el.fsViFeed.scrollHeight;
       }
 
-      let silenceCommitTimer = null;
-
+      // Interim speech: display incoming English cleanly WITHOUT flickering partial Vietnamese translations
       function handleInterimPreview(text) {
         const clean = (text || '').trim();
         if (!clean) return;
+        pendingInterimText = clean;
         const displayClean = (state.direction === 'en-vi') ? segmentLongEnglish(clean) : clean;
-        state.currentSourceText = (activeFinalSource ? activeFinalSource + ' ' : '') + displayClean;
-        setStageText(activeFinalSource, displayClean, undefined, undefined);
+        state.currentSourceText = displayClean;
+        setStageText('', displayClean, undefined, undefined);
+        el.interimIndicator.textContent = '● đang nghe hết câu...';
         el.interimIndicator.classList.remove('hidden');
+        if (el.fsListeningHint) el.fsListeningHint.classList.remove('hidden');
 
-        // If speaker pauses >= 1.5s during a long monologue without browser firing isFinal, auto-refine cleanly
+        // Fallback silence detector: if speaker pauses 1.4s and browser hasn't fired isFinal yet, commit sentence cleanly
         clearTimeout(silenceCommitTimer);
-        if (state.isListening && clean.split(' ').length >= 16) {
+        if (state.isListening) {
           silenceCommitTimer = setTimeout(() => {
-            if (state.isListening && !streamInFlight && clean.length > 0) {
-              executeStreamTranslate(displayClean);
+            if (state.isListening && pendingInterimText && pendingInterimText.split(' ').length >= 3) {
+              const toCommit = pendingInterimText;
+              pendingInterimText = '';
+              commitUtterance(toCommit);
             }
-          }, 1500);
-        }
-
-        const now = Date.now();
-        const elapsed = now - lastStreamTranslateAt;
-        // Translate immediately if enough time elapsed (no debounce starvation!)
-        if (elapsed >= STREAM_INTERVAL_MS) {
-          clearTimeout(streamThrottleTimer);
-          streamThrottleTimer = null;
-          streamTrailingPending = '';
-          executeStreamTranslate(clean);
-        } else {
-          // Otherwise schedule exactly one trailing update so it never stalls while speaking
-          streamTrailingPending = clean;
-          if (!streamThrottleTimer) {
-            streamThrottleTimer = setTimeout(() => {
-              streamThrottleTimer = null;
-              if (streamTrailingPending) {
-                const nextText = streamTrailingPending;
-                streamTrailingPending = '';
-                executeStreamTranslate(nextText);
-              }
-            }, STREAM_INTERVAL_MS - elapsed);
-          }
+          }, 1400);
         }
       }
+
+      let lastCommittedNormalized = '';
+      let lastCommittedAt = 0;
 
       async function commitUtterance(text, speakerOverride) {
         const clean = (text || '').trim();
         if (!clean) return;
 
+        clearTimeout(silenceCommitTimer);
+        silenceCommitTimer = null;
+        pendingInterimText = '';
         clearTimeout(streamThrottleTimer);
         streamThrottleTimer = null;
         streamTrailingPending = '';
+
+        // Prevent duplicate commit if both silence detector and browser isFinal fire for the same sentence
+        const norm = clean.toLowerCase().replace(/[^a-z0-9\u00c0-\u1ef9]+/g, ' ').trim();
+        if (norm && norm === lastCommittedNormalized && (Date.now() - lastCommittedAt) < 4000) {
+          el.interimIndicator.classList.add('hidden');
+          if (el.fsListeningHint) el.fsListeningHint.classList.add('hidden');
+          return;
+        }
+        lastCommittedNormalized = norm;
+        lastCommittedAt = Date.now();
+        if (el.fsListeningHint) el.fsListeningHint.classList.add('hidden');
         const seq = ++state.translationSeq;
         const pair = getLangPair();
         const speaker = speakerOverride || (state.direction === 'en-vi' ? 'Khách hàng' : 'Tôi');
@@ -1622,7 +1992,9 @@
         state.entries.push(entry);
         writeStorage(STORAGE_KEY_TRANSCRIPT, state.entries);
         renderTranscript();
+        renderFullscreenFeed();
 
+        renderReplySuggestions(buildLocalReplySuggestions(formattedSrc));
         if (state.autoSpeak && translated !== lastSpokenInterimChunk) {
           lastSpokenInterimChunk = translated;
           speakText(translated, pair.ttsLang);
@@ -1655,6 +2027,7 @@
         };
 
         rec.onresult = (event) => {
+          if (isEchoGuarded()) return; // Chống lặp giọng: bỏ qua khi loa đang đọc voice tiếng Việt
           let interim = '';
           let finalChunk = '';
 
@@ -1910,8 +2283,12 @@
           'I. TÓM TẮT TỔNG QUAN',
           overview,
           '',
-          'II. CÁC ĐIỂM QUAN TRỌNG (TIẾN ĐỘ, BÁO GIÁ, YÊU CẦU)',
-          highlights.length > 0 ? highlights.join('\n') : '- Không phát hiện mốc thời gian hoặc điều khoản giá cụ thể; xem chi tiết ở mục III.',
+          'II. CÁC ĐIỂM CHỐT ĐÃ ĐÁNH DẤU (★) & Ý QUAN TRỌNG',
+          (() => {
+            const starredLines = state.entries.filter(e => e.starred).map(e => `★ ${e.target} (${e.speaker}, ${e.time})`);
+            const merged = [...starredLines, ...highlights.filter(h => !starredLines.some(s => s.includes(h.slice(2, 20))))];
+            return merged.length > 0 ? merged.join('\n') : '- Chưa có điểm chốt được đánh dấu; xem chi tiết ở mục IV.';
+          })(),
           '',
           'III. VIỆC CẦN LÀM TIẾP THEO (ACTION ITEMS)',
           actionItems.length > 0 ? actionItems.join('\n') : '[ ] Gửi email tổng hợp lại nội dung trao đổi cho khách hàng.',
@@ -1994,10 +2371,197 @@
         renderArchive();
       }
 
+      // ---------- AI Direct Audio VAD Loop (Web Audio API + Utterance MediaRecorder) ----------
+      let vadAudioCtx = null;
+      let vadAnalyser = null;
+      let vadStream = null;
+      let vadRafId = null;
+      let utterRecorder = null;
+      let utterChunks = [];
+      let isUtteranceActive = false;
+      let utterStartTime = 0;
+      let utterLastSpeechTime = 0;
+      let aiDirectRunning = false;
+
+      async function handleAiDirectUtteranceBlob(blob, mime) {
+        if (!blob || blob.size < 1400) return;
+        const t0 = performance.now();
+        el.translatingIndicator.textContent = 'AI đang nghe & dịch...';
+        el.translatingIndicator.classList.remove('hidden');
+        if (el.fsListeningHint) el.fsListeningHint.classList.remove('hidden');
+
+        const res = await transcribeAndTranslateAudioWithGemini(blob, mime);
+        el.translatingIndicator.classList.add('hidden');
+        el.translatingIndicator.textContent = 'Đang dịch...';
+        if (el.fsListeningHint) el.fsListeningHint.classList.add('hidden');
+
+        if (!res || res.empty || !res.source || !res.target) return;
+        const ms = Math.round(performance.now() - t0);
+        updateLatencyBadge(ms, 'Gemini Audio');
+
+        const pair = getLangPair();
+        const speaker = state.direction === 'en-vi' ? 'Khách hàng' : 'Tôi';
+        activeFinalSource = res.source;
+        activeFinalTarget = res.target;
+        state.currentSourceText = res.source;
+        state.currentTargetText = res.target;
+        setStageText(res.source, '', res.target, '');
+
+        const entry = {
+          id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          time: nowTimeStr(),
+          speaker,
+          direction: state.direction,
+          source: res.source,
+          target: res.target,
+          aiRefined: true,
+          starred: false
+        };
+        state.entries.push(entry);
+        writeStorage(STORAGE_KEY_TRANSCRIPT, state.entries);
+        renderTranscript();
+        renderFullscreenFeed();
+
+        const replies = Array.isArray(res.replies) && res.replies.length > 0 ? res.replies : buildLocalReplySuggestions(res.source);
+        renderReplySuggestions(replies);
+
+        if (state.autoSpeak) {
+          speakText(res.target, pair.ttsLang);
+        }
+      }
+
+      async function startAiDirectListening() {
+        if (!state.geminiKey) {
+          showToast('Cần gắn Gemini API Key để bật AI Nghe trực tiếp');
+          el.btnAiSettings.click();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          showToast('Trình duyệt không hỗ trợ thu âm trực tiếp');
+          return;
+        }
+        stopDemo();
+        try {
+          vadStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          vadAudioCtx = new AudioCtx();
+          const sourceNode = vadAudioCtx.createMediaStreamSource(vadStream);
+          vadAnalyser = vadAudioCtx.createAnalyser();
+          vadAnalyser.fftSize = 1024;
+          sourceNode.connect(vadAnalyser);
+
+          const mime = getSupportedAudioMime() || 'audio/webm';
+          const dataArr = new Uint8Array(vadAnalyser.fftSize);
+          aiDirectRunning = true;
+          state.isListening = true;
+          startTimer();
+          requestWakeLock();
+          startAudioRecording();
+          updateStatusUI();
+          showToast('AI đang nghe trực tiếp từ micro (tự ngắt câu khi dừng nói)');
+
+          const startUtteranceCapture = () => {
+            if (!aiDirectRunning || isUtteranceActive || !vadStream) return;
+            utterChunks = [];
+            try {
+              utterRecorder = mime ? new MediaRecorder(vadStream, { mimeType: mime }) : new MediaRecorder(vadStream);
+              utterRecorder.ondataavailable = (ev) => {
+                if (ev.data && ev.data.size > 0) utterChunks.push(ev.data);
+              };
+              utterRecorder.onstop = () => {
+                const dur = Date.now() - utterStartTime;
+                isUtteranceActive = false;
+                el.interimIndicator.classList.add('hidden');
+                if (dur >= 650 && utterChunks.length > 0) {
+                  const blob = new Blob(utterChunks, { type: mime });
+                  handleAiDirectUtteranceBlob(blob, mime);
+                }
+                utterChunks = [];
+              };
+              utterRecorder.start(250);
+              isUtteranceActive = true;
+              utterStartTime = Date.now();
+              utterLastSpeechTime = Date.now();
+              el.interimIndicator.textContent = '● AI đang thu giọng nói...';
+              el.interimIndicator.classList.remove('hidden');
+              if (el.fsListeningHint) el.fsListeningHint.classList.remove('hidden');
+            } catch (e) {
+              isUtteranceActive = false;
+            }
+          };
+
+          const stopUtteranceCapture = () => {
+            if (utterRecorder && utterRecorder.state !== 'inactive') {
+              try { utterRecorder.stop(); } catch (e) {}
+            }
+          };
+
+          const monitorLoop = () => {
+            if (!aiDirectRunning) return;
+            vadAnalyser.getByteTimeDomainData(dataArr);
+            let sumSq = 0;
+            for (let i = 0; i < dataArr.length; i++) {
+              const v = (dataArr[i] - 128) / 128;
+              sumSq += v * v;
+            }
+            const rms = Math.sqrt(sumSq / dataArr.length);
+            const now = Date.now();
+
+            // Echo Guard: do not trigger VAD while AI voice is speaking aloud
+            if (!isEchoGuarded()) {
+              if (rms > 0.022) {
+                utterLastSpeechTime = now;
+                if (!isUtteranceActive) startUtteranceCapture();
+              } else if (isUtteranceActive) {
+                const silenceMs = now - utterLastSpeechTime;
+                const totalMs = now - utterStartTime;
+                if (silenceMs >= 1150 || totalMs >= 12000) {
+                  stopUtteranceCapture();
+                }
+              }
+            } else if (isUtteranceActive) {
+              // Voice started speaking -> cleanly finish current capture
+              stopUtteranceCapture();
+            }
+
+            vadRafId = requestAnimationFrame(monitorLoop);
+          };
+          vadRafId = requestAnimationFrame(monitorLoop);
+        } catch (err) {
+          showToast('Không thể truy cập micro. Hãy cấp quyền micro trong trình duyệt.');
+          stopAiDirectListening();
+        }
+      }
+
+      function stopAiDirectListening() {
+        aiDirectRunning = false;
+        if (vadRafId) {
+          cancelAnimationFrame(vadRafId);
+          vadRafId = null;
+        }
+        if (utterRecorder && utterRecorder.state !== 'inactive') {
+          try { utterRecorder.stop(); } catch (e) {}
+        }
+        utterRecorder = null;
+        isUtteranceActive = false;
+        if (vadAudioCtx) {
+          try { vadAudioCtx.close(); } catch (e) {}
+          vadAudioCtx = null;
+        }
+        if (vadStream) {
+          vadStream.getTracks().forEach(t => t.stop());
+          vadStream = null;
+        }
+      }
+
       function startListening() {
         unlockAudio();
+        if (state.aiDirectListen) {
+          startAiDirectListening();
+          return;
+        }
         if (!SpeechRecognition) {
-          showToast('Trình duyệt không hỗ trợ micro. Hãy thử Giả lập cuộc họp!');
+          showToast('Trình duyệt không hỗ trợ micro. Hãy bật AI Nghe trực tiếp hoặc thử Giả lập!');
           return;
         }
         stopDemo();
@@ -2005,6 +2569,7 @@
         recognition = createRecognition();
         try {
           recognition.start();
+          requestWakeLock();
           startAudioRecording();
         } catch (err) {
           showToast('Không thể khởi động micro. Kiểm tra quyền trình duyệt.');
@@ -2015,6 +2580,7 @@
       function stopListening() {
         shouldRestart = false;
         state.isListening = false;
+        stopAiDirectListening();
         if (recognition) {
           try {
             recognition.stop();
@@ -2024,7 +2590,9 @@
           recognition = null;
         }
         stopAudioRecording();
+        releaseWakeLock();
         el.interimIndicator.classList.add('hidden');
+        if (el.fsListeningHint) el.fsListeningHint.classList.add('hidden');
         stopTimerIfIdle();
         updateStatusUI();
       }
@@ -2069,14 +2637,14 @@
             wordIdx += 1;
             const partial = words.slice(0, wordIdx).join(' ');
             if (wordIdx < words.length) {
-              if (wordIdx === 1) {
-                activeFinalSource = '';
-                activeFinalTarget = '';
-              }
-              handleInterimPreview(partial);
+              const displayPartial = segmentLongEnglish(partial);
+              setStageText('', displayPartial, undefined, undefined);
+              el.interimIndicator.textContent = '● đang nghe hết câu...';
+              el.interimIndicator.classList.remove('hidden');
+              if (el.fsListeningHint) el.fsListeningHint.classList.remove('hidden');
             } else {
               commitUtterance(demoScript[sentenceIdx].text, demoScript[sentenceIdx].speaker);
-              pauseTicks = 14; // Give voice playback comfortable breathing room
+              pauseTicks = 14; // Allow smooth voice playback before next sentence
               sentenceIdx += 1;
               if (sentenceIdx >= demoScript.length) {
                 sentenceIdx = 0;
@@ -2188,8 +2756,8 @@
       el.btnTtsToggle.addEventListener('click', () => {
         unlockAudio();
         state.autoSpeak = !state.autoSpeak;
-        if (!state.autoSpeak && 'speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
+        if (!state.autoSpeak) {
+          clearVoiceQueue();
         }
         updateStatusUI();
         showToast(state.autoSpeak ? 'Đã bật tự động đọc voice bản dịch' : 'Đã tắt đọc voice');
@@ -2215,6 +2783,131 @@
         showToast('Đang phát giọng đọc thử...');
       });
 
+      function openViFullscreen() {
+        el.viFullscreenOverlay.classList.remove('hidden');
+        el.viFullscreenOverlay.classList.add('flex');
+        requestWakeLock();
+        renderFullscreenFeed();
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      }
+
+      function closeViFullscreen() {
+        el.viFullscreenOverlay.classList.add('hidden');
+        el.viFullscreenOverlay.classList.remove('flex');
+        if (!state.isListening) releaseWakeLock();
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      el.btnViFullscreen.addEventListener('click', openViFullscreen);
+      el.fsBtnExit.addEventListener('click', closeViFullscreen);
+      el.fsBtnMic.addEventListener('click', () => {
+        if (state.isListening) stopListening();
+        else startListening();
+      });
+      el.fsFontDec.addEventListener('click', () => {
+        state.fontSizeTarget = Math.max(13, state.fontSizeTarget - 2);
+        updateStatusUI();
+      });
+      el.fsFontInc.addEventListener('click', () => {
+        state.fontSizeTarget = Math.min(40, state.fontSizeTarget + 2);
+        updateStatusUI();
+      });
+      el.fsBtnTts.addEventListener('click', () => {
+        unlockAudio();
+        state.autoSpeak = !state.autoSpeak;
+        if (!state.autoSpeak) clearVoiceQueue();
+        updateStatusUI();
+        showToast(state.autoSpeak ? 'Đã bật đọc voice' : 'Đã tắt đọc voice');
+      });
+
+      // Reset everything cleanly for a brand-new meeting
+      function resetForNewMeeting() {
+        if (state.isListening) stopListening();
+        if (state.isDemoRunning) stopDemo();
+        clearVoiceQueue();
+        state.entries = [];
+        writeStorage(STORAGE_KEY_TRANSCRIPT, []);
+        state.timerSeconds = 0;
+        el.meetingTimer.textContent = '00:00:00';
+        state.currentSourceText = '';
+        state.currentTargetText = '';
+        activeFinalSource = '';
+        activeFinalTarget = '';
+        lastSpokenInterimChunk = '';
+        pendingInterimText = '';
+        lastCommittedNormalized = '';
+        state.recordedAudioBlob = null;
+        if (state.recordedAudioUrl) {
+          URL.revokeObjectURL(state.recordedAudioUrl);
+          state.recordedAudioUrl = null;
+        }
+        el.liveAudioPlayer.removeAttribute('src');
+        el.audioBar.classList.add('hidden');
+        el.audioBar.classList.remove('flex');
+        el.minutesTitle.value = '';
+        el.minutesAttendees.value = '';
+        el.minutesOutput.value = '';
+        setStageText('Nhấn “Bắt đầu nghe” để ứng dụng ghi lại lời nói của khách hàng và tự động dịch sang tiếng Việt.', '', 'Bản dịch tiếng Việt sẽ xuất hiện rõ nét ngay tại đây.', '');
+        renderTranscript();
+        renderFullscreenFeed();
+        switchTab('transcript');
+        updateStatusUI();
+        showToast('Đã sẵn sàng cho cuộc họp mới!');
+      }
+
+      el.btnNewMeeting.addEventListener('click', () => {
+        if (state.entries.length === 0 && !state.recordedAudioBlob && state.timerSeconds === 0) {
+          resetForNewMeeting();
+          return;
+        }
+        el.newMeetingModal.classList.remove('hidden');
+        el.newMeetingModal.classList.add('flex');
+      });
+
+      el.nmCancel.addEventListener('click', () => {
+        el.newMeetingModal.classList.add('hidden');
+        el.newMeetingModal.classList.remove('flex');
+      });
+
+      el.nmDiscardAndNew.addEventListener('click', () => {
+        el.newMeetingModal.classList.add('hidden');
+        el.newMeetingModal.classList.remove('flex');
+        resetForNewMeeting();
+      });
+
+      el.nmSaveAndNew.addEventListener('click', async () => {
+        el.newMeetingModal.classList.add('hidden');
+        el.newMeetingModal.classList.remove('flex');
+        if (state.isListening) stopListening();
+        await new Promise(r => setTimeout(r, 250));
+        const now = new Date();
+        const dateStr = `${now.toLocaleDateString('vi-VN')} ${now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`;
+        const title = (el.minutesTitle.value || '').trim() || `Cuộc họp ${dateStr}`;
+        const minutesText = el.minutesOutput.value.trim() || buildMeetingMinutesText();
+        const session = {
+          id: `m_${Date.now()}`,
+          createdAt: Date.now(),
+          title,
+          attendees: (el.minutesAttendees.value || '').trim(),
+          dateStr,
+          duration: formatDuration(state.timerSeconds),
+          entries: JSON.parse(JSON.stringify(state.entries)),
+          minutes: minutesText,
+          audioBlob: state.recordedAudioBlob || null,
+          audioMime: state.recordedAudioMime || 'audio/webm'
+        };
+        try {
+          await saveSessionToDB(session);
+          await refreshArchive();
+        } catch (e) {}
+        resetForNewMeeting();
+        showToast('Đã lưu cuộc họp cũ và tạo cuộc họp mới!');
+      });
+
       el.btnPresent.addEventListener('click', () => {
         el.appRoot.classList.add('presentation-mode');
         showToast('Nhấn ESC hoặc nút Thoát trình chiếu để quay lại');
@@ -2223,8 +2916,9 @@
         el.appRoot.classList.remove('presentation-mode');
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && el.appRoot.classList.contains('presentation-mode')) {
-          el.appRoot.classList.remove('presentation-mode');
+        if (e.key === 'Escape') {
+          if (!el.viFullscreenOverlay.classList.contains('hidden')) closeViFullscreen();
+          if (el.appRoot.classList.contains('presentation-mode')) el.appRoot.classList.remove('presentation-mode');
         }
       });
 
@@ -2239,6 +2933,91 @@
         writeStorage(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
         el.themeIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
         if (window.lucide) lucide.createIcons();
+      });
+
+      el.btnAiListenToggle.addEventListener('click', () => {
+        if (!state.aiDirectListen && !state.geminiKey) {
+          showToast('Dán Gemini API Key để bật AI Nghe trực tiếp');
+          el.btnAiSettings.click();
+          return;
+        }
+        const wasListening = state.isListening;
+        if (wasListening) stopListening();
+        state.aiDirectListen = !state.aiDirectListen;
+        writeStorage(STORAGE_KEY_AI_LISTEN, state.aiDirectListen);
+        updateStatusUI();
+        showToast(state.aiDirectListen ? 'Đã bật AI Nghe trực tiếp (Gemini Audio)' : 'Đã chuyển về bộ nhận giọng trình duyệt');
+        if (wasListening) startListening();
+      });
+
+      el.btnStarLive.addEventListener('click', () => {
+        if (state.entries.length === 0) {
+          showToast('Chưa có câu nào để đánh dấu Điểm chốt');
+          return;
+        }
+        const latest = state.entries[state.entries.length - 1];
+        latest.starred = !latest.starred;
+        writeStorage(STORAGE_KEY_TRANSCRIPT, state.entries);
+        renderTranscript();
+        showToast(latest.starred ? '★ Đã đánh dấu Điểm chốt cho câu mới nhất!' : 'Đã bỏ đánh dấu Điểm chốt');
+      });
+
+      el.replyChipsWrap.addEventListener('click', (e) => {
+        const chip = e.target.closest('.btn-reply-chip');
+        if (!chip) return;
+        const enText = chip.getAttribute('data-reply-en') || '';
+        if (!enText) return;
+        unlockAudio();
+        speakText(enText, 'en-US', true);
+        copyToClipboard(enText, 'Đã đọc & sao chép câu trả lời tiếng Anh');
+      });
+
+      // JSON Backup & Restore for Saved Meetings Archive
+      el.btnArchiveExportJson.addEventListener('click', async () => {
+        const sessions = await loadSessionsFromDB();
+        if (sessions.length === 0) {
+          showToast('Chưa có cuộc họp đã lưu để sao lưu');
+          return;
+        }
+        const exportPayload = sessions.map(s => ({
+          id: s.id,
+          createdAt: s.createdAt,
+          title: s.title,
+          attendees: s.attendees,
+          dateStr: s.dateStr,
+          duration: s.duration,
+          entries: s.entries,
+          minutes: s.minutes
+        }));
+        const dateStr = new Date().toISOString().slice(0, 10);
+        downloadFile(JSON.stringify(exportPayload, null, 2), `sao-luu-cuoc-hop-${dateStr}.json`, 'application/json;charset=utf-8');
+        showToast(`Đã sao lưu ${exportPayload.length} cuộc họp (.json)`);
+      });
+
+      el.btnArchiveImportJson.addEventListener('click', () => {
+        el.archiveImportFile.click();
+      });
+
+      el.archiveImportFile.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const arr = JSON.parse(text);
+          if (!Array.isArray(arr)) throw new Error('Invalid format');
+          let count = 0;
+          for (const item of arr) {
+            if (item && item.id && Array.isArray(item.entries)) {
+              await saveSessionToDB({ ...item, audioBlob: null });
+              count += 1;
+            }
+          }
+          await refreshArchive();
+          showToast(`Đã nhập thành công ${count} cuộc họp!`);
+        } catch (err) {
+          showToast('File sao lưu không hợp lệ');
+        }
+        e.target.value = '';
       });
 
       el.btnCopyLive.addEventListener('click', () => {
@@ -2485,7 +3264,12 @@
         if (idx === -1) return;
         const item = state.entries[idx];
 
-        if (e.target.closest('.btn-entry-copy')) {
+        if (e.target.closest('.btn-entry-star')) {
+          item.starred = !item.starred;
+          writeStorage(STORAGE_KEY_TRANSCRIPT, state.entries);
+          renderTranscript();
+          showToast(item.starred ? '★ Đã đánh dấu Điểm chốt (sẽ ưu tiên vào Biên bản)' : 'Đã bỏ đánh dấu Điểm chốt');
+        } else if (e.target.closest('.btn-entry-copy')) {
           copyToClipboard(`[${item.time}] ${item.speaker}:\n${item.source}\n→ ${item.target}`, 'Đã sao chép dòng');
         } else if (e.target.closest('.btn-entry-speak')) {
           speakText(item.target, item.direction === 'en-vi' ? 'vi-VN' : 'en-US');
