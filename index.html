@@ -3232,9 +3232,39 @@
         box.innerHTML = '<div class="flex gap-2 text-sm font-bold"><button class="flex-1 py-3 rounded-lg bg-amber-500 text-slate-950">Nghe / Dừng</button><button class="flex-1 py-3 rounded-lg bg-slate-800">Tải văn bản</button><button class="flex-1 py-3 rounded-lg bg-slate-800">Đóng</button></div><div class="flex-1 overflow-y-auto flex flex-col gap-4">' +
           list.map(e => `<div><p class="text-sm text-slate-400">${escapeHtml(e.source)}</p><p class="text-lg">${escapeHtml(e.target)}</p></div>`).join('') + '</div>';
         const [play, save, close] = box.querySelectorAll('button');
-        play.onclick = () => playFullTranslationReplay(list, 'Bản dịch đầy đủ');
+        const note = document.createElement('p');
+        note.className = 'text-sm text-amber-300';
+        box.insertBefore(note, box.children[1]);
+        let run = 0, on = false, current = null;
+        const halt = () => { run++; on = false; window.speechSynthesis.cancel(); };
+        play.onclick = () => {
+          if (on) { halt(); note.textContent = 'Đã dừng.'; return; }
+          try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+          stopTranslationReplay();
+          const my = ++run; on = true;
+          const say = (i) => {
+            if (my !== run) return;
+            if (i >= list.length) { on = false; note.textContent = 'Đã đọc xong.'; return; }
+            const zh = readStorage('meeting_interp_foreign_v1', 'en') === 'zh';
+            const lang = list[i].direction === 'vi-en' ? (zh ? 'zh-CN' : 'en-US') : 'vi-VN';
+            const u = current = new SpeechSynthesisUtterance(list[i].target);
+            u.lang = lang;
+            const v = window.speechSynthesis.getVoices().find(x => x.lang.replace('_', '-') === lang);
+            if (v) u.voice = v;
+            let started = false;
+            u.onstart = () => { started = true; note.textContent = `Đang đọc câu ${i + 1}/${list.length}`; };
+            u.onend = () => say(i + 1);
+            u.onerror = (ev) => { if (my === run) { on = false; note.textContent = 'Không đọc được: ' + ev.error; } };
+            window.speechSynthesis.speak(u);
+            setTimeout(() => { if (my === run && current === u && !started) note.textContent = 'Máy chưa phát tiếng. Tắt chế độ im lặng, tăng âm lượng, rồi đóng và mở lại trang.'; }, 3000);
+          };
+          // iPhone hay nuốt câu đọc ngay sau cancel(), chỉ cancel khi đang đọc
+          if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+          window.speechSynthesis.resume();
+          say(0);
+        };
         save.onclick = () => downloadFile(list.map(e => e.source + '\n' + e.target).join('\n\n'), 'ban-dich-day-du.txt', 'text/plain;charset=utf-8');
-        close.onclick = () => { stopTranslationReplay(); box.remove(); };
+        close.onclick = () => { halt(); try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {} box.remove(); };
         document.body.appendChild(box);
       }
 
