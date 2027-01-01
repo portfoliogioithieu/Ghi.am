@@ -519,9 +519,10 @@
         <div class="min-w-0">
           <label for="ai-model-select" class="block text-xs font-semibold mb-1">Mô hình dịch</label>
           <select id="ai-model-select" class="w-full min-w-0 max-w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="gemini-2.5-flash">Gemini 2.5 Flash (Chuẩn &amp; nhanh)</option>
-            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Siêu nhanh)</option>
-            <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Khuyên dùng - Nhanh &amp; mới nhất)</option>
+            <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite</option>
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash (Tài khoản cũ)</option>
           </select>
         </div>
         <div id="ai-test-status" class="hidden p-2.5 rounded-xl text-[11px] leading-relaxed break-words"></div>
@@ -660,7 +661,10 @@
         recordedAudioMime: 'audio/webm',
         savedMeetings: [],
         geminiKey: readStorage(STORAGE_KEY_AI_KEY, ''),
-        geminiModel: readStorage(STORAGE_KEY_AI_MODEL, 'gemini-2.5-flash'),
+        geminiModel: (() => {
+          const saved = readStorage(STORAGE_KEY_AI_MODEL, 'gemini-3.5-flash-lite');
+          return (!saved || saved === 'gemini-2.5-flash' || saved === 'gemini-2.0-flash') ? 'gemini-3.5-flash-lite' : saved;
+        })(),
         aiDirectListen: readStorage(STORAGE_KEY_AI_LISTEN, false),
         activeTab: 'transcript',
         searchQuery: '',
@@ -1260,7 +1264,7 @@
         const apiKey = (state.geminiKey || '').trim();
         if (!apiKey) return null;
 
-        const model = state.geminiModel || 'gemini-2.5-flash';
+        const model = state.geminiModel || 'gemini-3.5-flash-lite';
         const recentContext = state.entries.slice(-3).map(e => `- ${e.speaker}: ${e.source} => ${e.target}`).join('\n');
         const glossaryText = state.glossary.slice(0, 15).map(g => `${g.en} = ${g.vi}`).join('; ');
 
@@ -1276,9 +1280,6 @@
         ].filter(Boolean).join('\n');
 
         const genConfig = { temperature: 0.2, maxOutputTokens: 1024 };
-        if (/gemini-2\.5/i.test(model)) {
-          genConfig.thinkingConfig = { thinkingBudget: 0 };
-        }
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const ctrl = new AbortController();
         const tid = setTimeout(() => ctrl.abort(), 9000);
@@ -1333,7 +1334,7 @@
         const base64Data = await blobToBase64(audioBlob);
         const cleanMime = (mimeType || 'audio/webm').split(';')[0];
         const pair = getLangPair();
-        const model = state.geminiModel || 'gemini-2.5-flash';
+        const model = state.geminiModel || 'gemini-3.5-flash-lite';
         const recentContext = state.entries.slice(-3).map(e => `- ${e.speaker}: ${e.source} => ${e.target}`).join('\n');
         const glossaryText = state.glossary.slice(0, 15).map(g => `${g.en} = ${g.vi}`).join('; ');
 
@@ -1368,9 +1369,7 @@
                   { inlineData: { mimeType: cleanMime, data: base64Data } }
                 ]
               }],
-              generationConfig: (/gemini-2\.5/i.test(model)
-                ? { temperature: 0.15, maxOutputTokens: 1024, responseMimeType: 'application/json', thinkingConfig: { thinkingBudget: 0 } }
-                : { temperature: 0.15, maxOutputTokens: 1024, responseMimeType: 'application/json' })
+              generationConfig: { temperature: 0.15, maxOutputTokens: 1024, responseMimeType: 'application/json' }
             })
           });
           clearTimeout(tid);
@@ -1440,7 +1439,7 @@
         const apiKey = (state.geminiKey || '').trim();
         if (!apiKey || state.entries.length === 0) return null;
 
-        const model = state.geminiModel || 'gemini-2.5-flash';
+        const model = state.geminiModel || 'gemini-3.5-flash-lite';
         const starredBlock = state.entries.filter(e => e.starred).map(e => `- [ĐIỂM CHỐT ★ ${e.time}] ${e.speaker}: ${e.target} (EN: ${e.source})`).join('\n');
         const transcriptBlock = (starredBlock ? `CÁC ĐIỂM CHỐT ĐÃ ĐÁNH DẤU ★:\n${starredBlock}\n\n` : '') + state.entries.map((e, i) => `${i + 1}. [${e.time}] ${e.speaker}${e.starred ? ' ★' : ''}\nEN: ${e.source}\nVI: ${e.target}`).join('\n');
         const title = (el.minutesTitle.value || '').trim() || 'Cuộc họp với khách hàng';
@@ -3079,7 +3078,7 @@
       // AI Settings Modal events
       el.btnAiSettings.addEventListener('click', () => {
         el.aiKeyInput.value = state.geminiKey || '';
-        el.aiModelSelect.value = state.geminiModel || 'gemini-2.5-flash';
+        el.aiModelSelect.value = state.geminiModel || 'gemini-3.5-flash-lite';
         el.aiTestStatus.classList.add('hidden');
         el.aiModal.classList.remove('hidden');
         el.aiModal.classList.add('flex');
@@ -3130,9 +3129,39 @@
         state.geminiModel = el.aiModelSelect.value;
         showAiTestStatus('loading', `Đang kết nối thử tới ${state.geminiModel}...`);
 
-        const res = await translateWithGeminiContext('We would like to confirm the project timeline before signing the contract.', 'en', 'vi');
+        let res = await translateWithGeminiContext('We would like to confirm the project timeline before signing the contract.', 'en', 'vi');
+        // If 404 model not available, auto-discover the newest active Flash model for this key
+        if (res && res.error && res.error.includes('404')) {
+          showAiTestStatus('loading', 'Đang tự động tìm mô hình Gemini mới nhất cho Key của bạn...');
+          try {
+            const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(tempKey)}`);
+            if (listRes.ok) {
+              const listData = await listRes.json();
+              const models = (listData.models || [])
+                .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                .map(m => (m.name || '').replace(/^models\//, ''));
+              const best = models.find(n => /gemini-3.*flash-lite/i.test(n))
+                || models.find(n => /gemini-3.*flash/i.test(n))
+                || models.find(n => /flash-lite/i.test(n))
+                || models.find(n => /flash/i.test(n))
+                || models[0];
+              if (best) {
+                state.geminiModel = best;
+                if (![...el.aiModelSelect.options].some(o => o.value === best)) {
+                  const opt = document.createElement('option');
+                  opt.value = best;
+                  opt.textContent = `${best} (Tự động chọn)`;
+                  el.aiModelSelect.prepend(opt);
+                }
+                el.aiModelSelect.value = best;
+                res = await translateWithGeminiContext('We would like to confirm the project timeline before signing the contract.', 'en', 'vi');
+              }
+            }
+          } catch (e) {}
+        }
+
         if (res && res.text) {
-          showAiTestStatus('ok', `✅ Kết nối thành công! Bản dịch thử: "${res.text}"`);
+          showAiTestStatus('ok', `✅ Kết nối thành công (${state.geminiModel})! Bản dịch thử: "${res.text}"`);
           showToast('Kết nối Gemini thành công!');
         } else {
           state.geminiKey = prevKey;
