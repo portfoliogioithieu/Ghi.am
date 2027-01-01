@@ -3242,26 +3242,29 @@
           try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
           stopTranslationReplay();
           const my = ++run; on = true;
-          const say = (i) => {
-            if (my !== run) return;
-            if (i >= list.length) { on = false; note.textContent = 'Đã đọc xong.'; return; }
-            const zh = readStorage('meeting_interp_foreign_v1', 'en') === 'zh';
-            const lang = list[i].direction === 'vi-en' ? (zh ? 'zh-CN' : 'en-US') : 'vi-VN';
-            const u = current = new SpeechSynthesisUtterance(list[i].target);
-            u.lang = lang;
-            const v = window.speechSynthesis.getVoices().find(x => x.lang.replace('_', '-') === lang);
-            if (v) u.voice = v;
-            let started = false;
-            u.onstart = () => { started = true; note.textContent = `Đang đọc câu ${i + 1}/${list.length}`; };
-            u.onend = () => say(i + 1);
-            u.onerror = (ev) => { if (my === run) { on = false; note.textContent = 'Không đọc được: ' + ev.error; } };
-            window.speechSynthesis.speak(u);
-            setTimeout(() => { if (my === run && current === u && !started) note.textContent = 'Máy chưa phát tiếng. Tắt chế độ im lặng, tăng âm lượng, rồi đóng và mở lại trang.'; }, 3000);
-          };
           // iPhone hay nuốt câu đọc ngay sau cancel(), chỉ cancel khi đang đọc
           if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
           window.speechSynthesis.resume();
-          say(0);
+          // Xếp tất cả câu vào hàng đọc ngay trong lần chạm (iPhone chặn câu gọi sau)
+          const zh = readStorage('meeting_interp_foreign_v1', 'en') === 'zh';
+          const voices = window.speechSynthesis.getVoices();
+          let started = false;
+          current = [];
+          list.forEach((item, i) => {
+            const lang = item.direction === 'vi-en' ? (zh ? 'zh-CN' : 'en-US') : 'vi-VN';
+            splitSpeechChunks(item.target).forEach((chunk, j, all) => {
+              const u = new SpeechSynthesisUtterance(chunk);
+              u.lang = lang;
+              const v = voices.find(q => q.lang.replace('_', '-') === lang);
+              if (v) u.voice = v;
+              u.onstart = () => { if (my === run) { started = true; note.textContent = `Đang đọc câu ${i + 1}/${list.length}`; } };
+              u.onend = () => { if (my === run && i === list.length - 1 && j === all.length - 1) { on = false; note.textContent = 'Đã đọc xong.'; } };
+              u.onerror = (ev) => { if (my === run) note.textContent = `Lỗi ở câu ${i + 1}: ${ev.error}`; };
+              current.push(u); // giữ tham chiếu để trình duyệt không bỏ câu
+              window.speechSynthesis.speak(u);
+            });
+          });
+          setTimeout(() => { if (my === run && !started) note.textContent = 'Máy chưa phát tiếng. Tắt chế độ im lặng, tăng âm lượng, rồi mở lại trang.'; }, 3000);
         };
         save.onclick = () => downloadFile(list.map(e => e.source + '\n' + e.target).join('\n\n'), 'ban-dich-day-du.txt', 'text/plain;charset=utf-8');
         close.onclick = () => { halt(); try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {} box.remove(); };
